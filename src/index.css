@@ -622,34 +622,32 @@ body.calm *::after {
   box-shadow: none;
 }
 
-/* Container-query responsive 3-column Notes layout */
+/* Responsive 3-column Notes layout (Desktop untouched; @media fixes mobile self-container query bug) */
 .notes-shell {
-  container-type: inline-size;
   display: grid;
   grid-template-columns: 180px 245px minmax(0, 1fr);
   height: 100%;
   width: 100%;
 }
 
-@container (max-width: 780px) {
+@media (max-width: 767px) {
   .notes-shell {
-    grid-template-columns: 210px minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
   }
   .notes-folders {
+    display: none !important;
+  }
+  .notes-list-col,
+  .notes-reader-col {
+    width: 100%;
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+  .notes-shell[data-mobile-view="reader"] .notes-list-col {
     display: none;
-  }
-}
-
-@container (max-width: 520px) {
-  .notes-shell {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .notes-folders,
-  .notes-list-col {
-    display: none;
-  }
-  .notes-shell[data-mobile-view="list"] .notes-list-col {
-    display: flex;
   }
   .notes-shell[data-mobile-view="list"] .notes-reader-col {
     display: none;

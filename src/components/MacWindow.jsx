@@ -240,8 +240,9 @@ export default function MacWindow({
     const maxTop = Math.max(minTop, vh - 90)
 
     if (state.type === 'drag') {
-      // Keep titlebar & traffic lights reachable inside safe viewport bounds
-      const nextX = Math.max(-state.startRect.w + 160, Math.min(vw - 160, state.startRect.x + dx))
+      // Keep left edge, traffic lights & titlebar reachable inside safe viewport bounds
+      const maxX = Math.max(0, vw - 160)
+      const nextX = Math.max(0, Math.min(maxX, state.startRect.x + dx))
       const nextY = Math.max(minTop, Math.min(maxTop, state.startRect.y + dy))
       const clampedDx = nextX - state.startRect.x
       const clampedDy = nextY - state.startRect.y

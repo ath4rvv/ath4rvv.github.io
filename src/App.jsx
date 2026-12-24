@@ -34,7 +34,7 @@ function clampRectToViewport(r, vw, vh) {
   const maxTop = Math.max(minTop, vh - 90)
   const w = Math.min(r.w, Math.max(320, vw))
   const h = Math.min(r.h, Math.max(220, vh - minTop))
-  const x = Math.max(-(w - 160), Math.min(vw - 160, r.x))
+  const x = Math.max(0, Math.min(Math.max(0, vw - 160), r.x))
   const y = Math.max(minTop, Math.min(maxTop, r.y))
   return { x, y, w, h }
 }

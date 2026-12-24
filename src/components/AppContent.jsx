@@ -1345,8 +1345,8 @@ export function NotesApp({ initialNoteId, onOpenApp }) {
         </div>
       </aside>
 
-      {/* Col 2: Pure white Notes List (245px) */}
-      <aside className="notes-list-col w-[245px] shrink-0 bg-white border-r border-black/[0.07] flex flex-col overflow-hidden text-[#1d1d1f]">
+      {/* Col 2: Pure white Notes List (full width on mobile, 245px on desktop) */}
+      <aside className="notes-list-col w-full md:w-[245px] shrink-0 bg-white border-r border-black/[0.07] flex flex-col overflow-hidden text-[#1d1d1f]">
         <div
           onPointerDown={chrome?.onDragStart}
           onDoubleClick={chrome?.onDoubleClick}
@@ -1372,6 +1372,31 @@ export function NotesApp({ initialNoteId, onOpenApp }) {
           >
             <Search className="h-[14px] w-[14px]" />
           </button>
+        </div>
+
+        {/* Mobile folder switcher (hidden on desktop) */}
+        <div className="md:hidden px-4 pt-3 flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden shrink-0">
+          {folders.map((folder) => {
+            const active = folder.id === activeFolder.id
+            return (
+              <button
+                key={folder.id}
+                type="button"
+                onClick={() => {
+                  setFolderId(folder.id)
+                  setNoteId(folder.notes[0]?.id ?? '')
+                  setQuery('')
+                }}
+                className={`px-3 py-1 rounded-full text-[12px] font-medium shrink-0 transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#fbe082]/90 text-[#1d1d1f]'
+                    : 'bg-black/[0.05] text-[#6e6e73]'
+                }`}
+              >
+                {folder.label}
+              </button>
+            )
+          })}
         </div>
 
         {/* Instrument Serif italic tagline */}
@@ -1527,7 +1552,7 @@ export function NotesApp({ initialNoteId, onOpenApp }) {
               Select a note to start reading.
             </div>
           ) : (
-          <div className="max-w-[660px] mx-auto px-8 sm:px-14 pt-3.5 pb-16 w-full min-w-0">
+          <div className="max-w-[660px] mx-auto px-5 sm:px-14 pt-3.5 pb-16 w-full min-w-0">
             {/* Centered muted metadata aligned above the note title */}
             <div className="text-center text-[11.5px] font-medium text-[#8e8e93] mb-5 truncate">
               {activeNote.date} · {activeFolder.label}
