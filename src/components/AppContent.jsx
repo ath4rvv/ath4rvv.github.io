@@ -1077,7 +1077,7 @@ export function TerminalApp({
 /*          Notes (Reference-Parity 3-Col + Editorial Block Renderer)         */
 /* -------------------------------------------------------------------------- */
 
-function renderInlineCode(text) {
+function renderInlineContent(text, onOpenApp) {
   const parts = text.split(/(`[^`]+`)/g)
   return parts.map((part, idx) => {
     if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
@@ -1090,11 +1090,26 @@ function renderInlineCode(text) {
         </code>
       )
     }
-    return part
+    if (!onOpenApp || !part.includes('poke the terminal')) return part
+    const segs = part.split(/(poke the terminal)/g)
+    return segs.map((seg, sIdx) =>
+      seg === 'poke the terminal' ? (
+        <button
+          key={`${idx}-${sIdx}`}
+          type="button"
+          onClick={() => onOpenApp('terminal')}
+          className="text-[#007AFF] hover:underline underline-offset-[3px] decoration-[#007AFF]/60 font-medium cursor-pointer inline p-0 bg-transparent border-0 focus-visible:outline-2 focus-visible:outline-[#007AFF] rounded-xs"
+        >
+          poke the terminal
+        </button>
+      ) : (
+        seg
+      )
+    )
   })
 }
 
-function NoteEssayBody({ body, largeType }) {
+function NoteEssayBody({ body, largeType, onOpenApp }) {
   const lines = (body ?? '').split('\n')
   const blocks = []
   let i = 0
@@ -1171,7 +1186,7 @@ function NoteEssayBody({ body, largeType }) {
                 {block.num}
               </div>
               <h3 className="text-[19px] font-semibold tracking-[-0.015em] text-[#1d1d1f] leading-[1.3]">
-                {renderInlineCode(block.title)}
+                {renderInlineContent(block.title, onOpenApp)}
               </h3>
             </div>
           )
@@ -1182,7 +1197,7 @@ function NoteEssayBody({ body, largeType }) {
               key={idx}
               className="text-[19px] font-semibold tracking-[-0.015em] text-[#1d1d1f] mt-7 mb-2.5 leading-[1.3]"
             >
-              {renderInlineCode(block.title)}
+              {renderInlineContent(block.title, onOpenApp)}
             </h3>
           )
         }
@@ -1192,7 +1207,7 @@ function NoteEssayBody({ body, largeType }) {
               key={idx}
               className="text-[15.5px] font-semibold text-[#1d1d1f] mt-5 mb-1.5 leading-[1.35]"
             >
-              {renderInlineCode(block.title)}
+              {renderInlineContent(block.title, onOpenApp)}
             </h4>
           )
         }
@@ -1203,14 +1218,14 @@ function NoteEssayBody({ body, largeType }) {
               className={`space-y-1.5 my-3 pl-4 list-disc text-[#2c2c2e] leading-[1.68] ${bodySize}`}
             >
               {block.items.map((item, liIdx) => (
-                <li key={liIdx}>{renderInlineCode(item)}</li>
+                <li key={liIdx}>{renderInlineContent(item, onOpenApp)}</li>
               ))}
             </ul>
           )
         }
         return (
           <p key={idx} className={`text-[#2c2c2e] leading-[1.65] ${bodySize}`}>
-            {renderInlineCode(block.text)}
+            {renderInlineContent(block.text, onOpenApp)}
           </p>
         )
       })}
@@ -1235,7 +1250,7 @@ function writeStoredJson(key, value) {
   }
 }
 
-export function NotesApp({ initialNoteId }) {
+export function NotesApp({ initialNoteId, onOpenApp }) {
   const chrome = useWindowChrome()
   const folders = NOTES_FOLDERS
   const [folderId, setFolderId] = useState(() => NOTES_FOLDERS[0]?.id ?? '')
@@ -1541,7 +1556,7 @@ export function NotesApp({ initialNoteId }) {
 
             {/* Read-only editorial view sourced directly from src/data/notes.json */}
             <div className="min-h-[200px] break-words">
-              <NoteEssayBody body={activeNote.body} largeType={largeType} />
+              <NoteEssayBody body={activeNote.body} largeType={largeType} onOpenApp={onOpenApp} />
             </div>
 
             {activeNote.linkUrl && activeNote.linkLabel && (
@@ -2314,13 +2329,17 @@ export function MailApp() {
     const finalSubject = subject.trim() || `${topic} — ${MAIL_CONFIG.defaultSubjectSuffix}`
     const nameClean = senderName.trim()
     const emailClean = from.trim()
-    const senderLine =
-      nameClean && emailClean
-        ? `${nameClean} <${emailClean}>`
-        : nameClean || emailClean
-    const fullBody = senderLine ? `${message.trim()}\n\n— ${senderLine}` : message.trim()
-    const mailto = `mailto:${SITE_PROFILE.email}?subject=${encodeURIComponent(finalSubject)}&body=${encodeURIComponent(fullBody)}`
-    window.open(mailto, '_blank', 'noopener,noreferrer')
+    const signature = nameClean
+      ? `${nameClean}${emailClean ? ` (${emailClean})` : ''}`
+      : emailClean
+    const bodyText = message.trim()
+    const composedBody = signature
+      ? bodyText
+        ? `${bodyText}\n\n— ${signature}`
+        : `— ${signature}`
+      : bodyText
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(SITE_PROFILE.email)}&su=${encodeURIComponent(finalSubject)}&body=${encodeURIComponent(composedBody)}`
+    window.open(gmailUrl, '_blank', 'noopener,noreferrer')
     setSent(true)
     if (mailSentTimerRef.current) clearTimeout(mailSentTimerRef.current)
     mailSentTimerRef.current = setTimeout(() => setSent(false), 4500)

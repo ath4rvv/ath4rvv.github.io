@@ -649,7 +649,7 @@ function App() {
           />
         )
       case 'notes':
-        return <NotesApp />
+        return <NotesApp onOpenApp={handleOpenApp} />
       case 'music':
         return <MusicApp />
       case 'reminders':
