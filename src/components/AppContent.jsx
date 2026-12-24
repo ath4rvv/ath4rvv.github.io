@@ -2640,7 +2640,7 @@ export function AboutApp({ onOpenApp }) {
   const chrome = useWindowChrome()
 
   return (
-    <div className="relative h-full flex flex-col items-center px-7 pt-3 pb-5 text-center">
+    <div className="relative h-full flex flex-col items-center px-6 pt-3 pb-5 text-center">
       {chrome?.trafficLights && (
         <div
           onPointerDown={chrome.onDragStart}
@@ -2675,7 +2675,7 @@ export function AboutApp({ onOpenApp }) {
               <td className="text-right font-normal text-white/42 whitespace-nowrap align-top">
                 {spec.label}
               </td>
-              <td className="text-left font-medium text-white/90 align-top">
+              <td className="text-left font-medium text-white/90 whitespace-nowrap align-top">
                 {spec.value}
               </td>
             </tr>
@@ -2691,7 +2691,7 @@ export function AboutApp({ onOpenApp }) {
         More Info…
       </button>
 
-      <div className="mt-7 text-[11px] leading-[1.45] text-white/35">
+      <div className="mt-5 text-[11px] leading-[1.45] text-white/35">
         {ABOUT_COPYRIGHT}.
       </div>
     </div>
