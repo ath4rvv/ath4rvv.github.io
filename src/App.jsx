@@ -133,7 +133,7 @@ function loadSessionState() {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return null
 
     const appearance = data.appearance === 'dark' || data.appearance === 'light' ? data.appearance : 'light'
-    const wallpaperMode = data.wallpaperMode === 'night' || data.wallpaperMode === 'day' ? data.wallpaperMode : 'day'
+    const wallpaperMode = data.wallpaperMode === 'night' || data.wallpaperMode === 'day' ? data.wallpaperMode : 'night'
     const activeApp = VALID_APP_IDS.includes(data.activeApp) ? data.activeApp : null
 
     const windows = { ...INITIAL_STATES }
@@ -184,7 +184,7 @@ function App() {
   const [savedSession] = useState(loadSessionState)
   const [initialHashApp] = useState(getValidHashApp)
   const [appearance, setAppearance] = useState(() => savedSession?.appearance ?? 'light')
-  const [wallpaperMode, setWallpaperMode] = useState(() => savedSession?.wallpaperMode ?? 'day')
+  const [wallpaperMode, setWallpaperMode] = useState(() => savedSession?.wallpaperMode ?? 'night')
   const [brightness, setBrightness] = useState(100)
   const [volume, setVolume] = useState(72)
   const [hideDock, setHideDock] = useState(false)

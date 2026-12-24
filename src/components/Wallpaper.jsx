@@ -4,7 +4,7 @@ import { WALLPAPERS } from '../data/siteData'
 import { applyWallpaperTheme } from '../utils/wallpaperTheme'
 
 export default function Wallpaper({ mode }) {
-  const active = WALLPAPERS.find((w) => w.id === mode) ?? WALLPAPERS[0]
+  const active = WALLPAPERS.find((w) => w.id === mode) ?? WALLPAPERS.find((w) => w.id === 'night') ?? WALLPAPERS[0]
   const isNight = active?.id === 'night'
 
   useEffect(() => {
