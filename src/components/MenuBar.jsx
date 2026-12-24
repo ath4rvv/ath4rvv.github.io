@@ -252,9 +252,7 @@ export default function MenuBar({
               {SITE_PROFILE.menuBrand.split('').map((ch, idx) => (
                 <span
                   key={idx}
-                  data-alt={idx % 2 === 0 ? 'up' : 'down'}
-                  data-accent={idx === 1 || idx === 3 ? 'true' : undefined}
-                  style={{ transitionDelay: `${idx * 35}ms` }}
+                  style={{ animationDelay: `${idx * 65}ms` }}
                   className="mb-brand-letter"
                 >
                   {ch}

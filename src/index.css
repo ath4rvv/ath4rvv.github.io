@@ -433,33 +433,35 @@ body.calm *::after {
   -webkit-backdrop-filter: none !important;
 }
 
-/* MenuBar brand wordmark kinetic hover animation (GPU-only, zero layout shift) */
+/* MenuBar brand wordmark kinetic wave (matches home screen hero, full smooth cycle, zero layout shift) */
+@keyframes mb-brand-wave {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  30% {
+    transform: translate3d(0, -0.15em, 0) rotate(-5deg);
+  }
+  65% {
+    transform: translate3d(0, 0.04em, 0) rotate(2deg);
+  }
+}
+
 .mb-brand-letter {
   display: inline-block;
   transform: translate3d(0, 0, 0) rotate(0deg);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
-.mb-brand-btn:hover .mb-brand-letter[data-alt='up'] {
-  transform: translate3d(0, -2px, 0) rotate(-5deg);
-}
-
-.mb-brand-btn:hover .mb-brand-letter[data-alt='down'] {
-  transform: translate3d(0, 1.5px, 0) rotate(4deg);
-}
-
-.mb-brand-btn:hover .mb-brand-letter[data-accent='true'] {
-  font-family: 'Instrument Serif', Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
+.mb-brand-btn:hover .mb-brand-letter {
+  animation: mb-brand-wave 0.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .mb-brand-letter,
   .mb-brand-btn:hover .mb-brand-letter {
+    animation: none !important;
     transform: none !important;
-    transition: none !important;
   }
 }
 
@@ -571,15 +573,16 @@ body.calm *::after {
     0 0 0 0.5px rgba(0, 0, 0, 0.08);
 }
 
-.os-term-glass {
-  background: rgba(28, 28, 30, 0.91);
-  backdrop-filter: blur(16px) saturate(1.35);
-  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+.os-term-glass,
+.win-max.os-term-glass {
+  background: rgba(20, 20, 24, 0.88);
+  backdrop-filter: blur(36px) saturate(1.45) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(1.45) !important;
 }
 
 .os-term-bar {
-  background: linear-gradient(180deg, #3a3a3c 0%, #2e2e30 100%);
-  border-bottom: 1px solid #111113;
+  background: rgba(32, 32, 36, 0.92);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .os-light-ring {

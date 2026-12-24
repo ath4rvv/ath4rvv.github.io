@@ -172,7 +172,9 @@ function loadSessionState() {
       }
     }
 
-    return { appearance, wallpaperMode, activeApp, windows, iconOffsets, maxZ }
+    const unlocked = data.unlocked === true
+
+    return { appearance, wallpaperMode, activeApp, windows, iconOffsets, maxZ, unlocked }
   } catch {
     return null
   }
@@ -208,8 +210,8 @@ function App() {
   const [isPhone, setIsPhone] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   )
-  // Always start on LockScreen on fresh load or reload (never persisted unlocked)
-  const [locked, setLocked] = useState(true)
+  // Lock on fresh tab; skip LockScreen on reload once unlocked in this session
+  const [locked, setLocked] = useState(() => !savedSession?.unlocked)
   const [windows, setWindows] = useState(() => {
     const base = savedSession?.windows ?? INITIAL_STATES
     if (!initialHashApp) return base
@@ -329,12 +331,13 @@ function App() {
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [closeAllOverlays])
 
-  // Persist lightweight desktop session state (never locked, Notes edits, or Reminders items)
+  // Persist lightweight desktop session state (including unlocked flag; never Notes edits or Reminders items)
   useEffect(() => {
     try {
       window.sessionStorage.setItem(
         SESSION_KEY,
         JSON.stringify({
+          unlocked: !locked,
           appearance,
           wallpaperMode,
           activeApp,
@@ -345,7 +348,7 @@ function App() {
     } catch {
       // Ignore storage quota or restricted sessionStorage environments
     }
-  }, [appearance, wallpaperMode, activeApp, windows, iconOffsets])
+  }, [locked, appearance, wallpaperMode, activeApp, windows, iconOffsets])
 
   useEffect(() => {
     const onResize = () => {

@@ -891,11 +891,11 @@ export function TerminalApp({
   }
 
   return (
-    <div className="h-full flex flex-col font-mono-os text-[12.5px] leading-[1.6] text-[#f2f2f7]">
-      <div className="flex-1 overflow-auto px-[14px] pt-[10px] pb-[18px] space-y-1.5 os-scroll">
-        <div className="text-[#d1d1d6]">{loginLine}</div>
+    <div className="h-full flex flex-col font-mono-os text-[13px] leading-[1.6] text-[#f2f2f7]">
+      <div className="flex-1 overflow-auto px-[16px] pt-[12px] pb-[20px] space-y-1.5 os-scroll">
+        <div className="text-[#e5e5ea]">{loginLine}</div>
         {TERMINAL_INTRO_COMMENTS.map((line, i) => (
-          <div key={`intro-${i}`} className="text-[#8e8e93]">
+          <div key={`intro-${i}`} className="text-white/[0.46]">
             {line}
           </div>
         ))}
@@ -906,14 +906,14 @@ export function TerminalApp({
           if (entry.type === 'cmd-static' || entry.type === 'cmd') {
             return (
               <div key={idx} className={entry.type === 'cmd' ? 'pt-1' : ''}>
-                <span className="text-[#30d158]">{TERMINAL_CONFIG.user}@{TERMINAL_CONFIG.host}</span>
+                <span className="text-[#34d399]">{TERMINAL_CONFIG.user}@{TERMINAL_CONFIG.host}</span>
                 <span className="text-[#f2f2f7]"> ~ % {entry.text}</span>
               </div>
             )
           }
           if (entry.type === 'comment') {
             return (
-              <div key={idx} className="text-[#8e8e93]">
+              <div key={idx} className="text-white/[0.46]">
                 {entry.text}
               </div>
             )
@@ -922,15 +922,15 @@ export function TerminalApp({
             return (
               <div
                 key={idx}
-                className="grid gap-x-4 gap-y-1 py-1"
-                style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(155px, 1fr))' }}
+                className="grid gap-x-6 gap-y-1.5 py-1.5"
+                style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(168px, 1fr))' }}
               >
                 {TERMINAL_SKILLS.map((skill) => (
                   <button
                     key={skill.id ?? skill.name}
                     type="button"
                     onClick={() => inspectSkill(skill)}
-                    className="text-left text-[#64d2ff] hover:underline underline-offset-2 cursor-pointer truncate"
+                    className="text-left text-[#7dd3fc] hover:bg-white/[0.08] rounded px-1 -mx-1 py-0.5 transition-colors cursor-pointer truncate"
                   >
                     {skill.name}
                   </button>
@@ -1029,7 +1029,7 @@ export function TerminalApp({
         })}
 
         <form onSubmit={handleSubmit} className="flex items-center gap-1.5 pt-1">
-          <span className="text-[#30d158] shrink-0">{TERMINAL_CONFIG.user}@{TERMINAL_CONFIG.host}</span>
+          <span className="text-[#34d399] shrink-0">{TERMINAL_CONFIG.user}@{TERMINAL_CONFIG.host}</span>
           <span className="text-[#f2f2f7] shrink-0">~ %</span>
           <input
             type="text"
@@ -1048,13 +1048,13 @@ export function TerminalApp({
         <div ref={bottomRef} />
       </div>
 
-      <div className="px-[14px] py-[8px] border-t border-[#3a3a3c] bg-[#242426]/85 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#aeaeb2] font-sans shrink-0">
+      <div className="px-[16px] py-[9px] border-t border-white/[0.08] bg-[rgba(24,24,28,0.90)] flex flex-wrap items-center justify-between gap-2 text-[12px] text-white/65 font-sans shrink-0">
         <span>{TERMINAL_CONFIG.footerCaption}</span>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleCopyClone}
-            className="px-2.5 py-1 rounded-[6px] bg-[#3a3a3c] hover:bg-[#48484a] text-[#f2f2f7] text-[11.5px] font-medium transition-colors cursor-pointer"
+            className="px-2.5 py-1 rounded-[6px] bg-white/[0.09] hover:bg-white/[0.15] border border-white/[0.08] text-[#f2f2f7] text-[11.5px] font-medium transition-colors cursor-pointer"
           >
             {copiedClone ? '✓ Copied clone command' : 'Copy the clone command'}
           </button>
@@ -1062,7 +1062,7 @@ export function TerminalApp({
             href={SITE_PROFILE.githubRepo}
             target="_blank"
             rel="noreferrer"
-            className="px-2.5 py-1 rounded-[6px] bg-[#3a3a3c] hover:bg-[#48484a] text-[#f2f2f7] text-[11.5px] font-medium inline-flex items-center gap-1 transition-colors"
+            className="px-2.5 py-1 rounded-[6px] bg-white/[0.09] hover:bg-white/[0.15] border border-white/[0.08] text-[#f2f2f7] text-[11.5px] font-medium inline-flex items-center gap-1 transition-colors"
           >
             <span>Open the repo</span>
             <ExternalLink className="h-3 w-3" />
