@@ -7,11 +7,11 @@
       "notes": [
         {
           "id": "hello-world",
-          "title": "Hello, world",
+          "title": "hello, world",
           "date": "Oct 1, 2026",
           "pinned": true,
-          "subtitle": "Documenting the build.",
-          "body": "Hey, I’m Atharv — Atharvraj Singh on paper, Atharv everywhere else. Documenting the build. This page is for notes on front-end interfaces, the mechanics of my tools, my coding logic, and occasional thoughts on design.\n\nI don’t write for the algorithm. Just short case studies and project breakdowns whenever a build actually works.\n\nIf a logic flaw catches your eye or something clicks, my DMs are open."
+          "subtitle": "hey, i'm atharv. atharvraj singh on paper, atharv everywhere else.",
+          "body": "hey, i'm atharv. atharvraj singh on paper, atharv everywhere else.\n\nmain quest: JEE. side quest: building stuff on the internet. i'm a student and frontend dev who likes clean interfaces, tiny browser tools and side quests that actually get used.\n\nmost of what i build starts as something i needed myself: local-first study workspaces, interactive dashboards, and UI experiments where the small details matter. i care about fast interactions, tight typography, and shipping things that feel solid without yelling at you.\n\noff screen: upper/lower split at the gym, playlists on repeat, and fixing a 1px alignment bug at 2 am.\n\n## about this desktop\nnormal portfolios are boring, so i built a whole fake computer. open things, drag windows around, read my notes, steal a song rec, and poke the terminal. it has secrets.\n\n## what lives here\nnotes on front-end interfaces, how my tools work, my coding logic and the occasional design opinion. i don't write for the algorithm. just short case studies, whenever a build actually works.\n\nspot a logic flaw? something clicked? my DMs are open."
         },
         {
           "id": "ui-craft-notes",
