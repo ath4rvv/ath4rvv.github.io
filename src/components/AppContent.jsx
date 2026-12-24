@@ -1174,18 +1174,18 @@ function NoteEssayBody({ body, largeType, onOpenApp }) {
     blocks.push({ type: 'p', text: paraLines.join(' ') })
   }
 
-  const bodySize = largeType ? 'text-[16.5px]' : 'text-[15px]'
+  const bodySize = largeType ? 'text-[16px] sm:text-[16.5px]' : 'text-[14.5px] sm:text-[15px]'
 
   return (
     <div className="space-y-4">
       {blocks.map((block, idx) => {
         if (block.type === 'section-numbered') {
           return (
-            <div key={idx} className="mt-8 mb-2 first:mt-0">
-              <div className="text-[11.5px] font-mono tracking-[0.08em] text-[#86868b] uppercase mb-1">
+            <div key={idx} className="pt-4 first:pt-0">
+              <div className="text-[11px] font-mono tracking-[0.08em] text-[#86868b] uppercase mb-1">
                 {block.num}
               </div>
-              <h3 className="text-[19px] font-semibold tracking-[-0.015em] text-[#1d1d1f] leading-[1.3]">
+              <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-[#1d1d1f] leading-[1.3]">
                 {renderInlineContent(block.title, onOpenApp)}
               </h3>
             </div>
@@ -1195,7 +1195,7 @@ function NoteEssayBody({ body, largeType, onOpenApp }) {
           return (
             <h3
               key={idx}
-              className="text-[19px] font-semibold tracking-[-0.015em] text-[#1d1d1f] mt-7 mb-2.5 leading-[1.3]"
+              className="text-[16px] font-semibold tracking-[-0.015em] text-[#1d1d1f] pt-3 leading-[1.3]"
             >
               {renderInlineContent(block.title, onOpenApp)}
             </h3>
@@ -1205,7 +1205,7 @@ function NoteEssayBody({ body, largeType, onOpenApp }) {
           return (
             <h4
               key={idx}
-              className="text-[15.5px] font-semibold text-[#1d1d1f] mt-5 mb-1.5 leading-[1.35]"
+              className="text-[15px] font-semibold text-[#1d1d1f] pt-2 leading-[1.35]"
             >
               {renderInlineContent(block.title, onOpenApp)}
             </h4>
@@ -1215,7 +1215,7 @@ function NoteEssayBody({ body, largeType, onOpenApp }) {
           return (
             <ul
               key={idx}
-              className={`space-y-1.5 my-3 pl-4 list-disc text-[#2c2c2e] leading-[1.68] ${bodySize}`}
+              className={`space-y-1.5 pl-4 list-disc text-[#2c2c2e] leading-[1.68] ${bodySize}`}
             >
               {block.items.map((item, liIdx) => (
                 <li key={liIdx}>{renderInlineContent(item, onOpenApp)}</li>
@@ -1224,7 +1224,7 @@ function NoteEssayBody({ body, largeType, onOpenApp }) {
           )
         }
         return (
-          <p key={idx} className={`text-[#2c2c2e] leading-[1.65] ${bodySize}`}>
+          <p key={idx} className={`text-[#2c2c2e] leading-[1.68] ${bodySize}`}>
             {renderInlineContent(block.text, onOpenApp)}
           </p>
         )
@@ -1296,22 +1296,19 @@ export function NotesApp({ initialNoteId, onOpenApp }) {
       data-mobile-view={mobileView}
       style={{ color: 'var(--win-fg)' }}
     >
-      {/* Col 1: Full-height frosted translucent sidebar */}
-      <aside className="notes-folders os-finder-sidebar os-translucent-sidebar border-r border-black/[0.08] flex flex-col overflow-hidden select-none">
+      {/* Col 1: Full-height true macOS frosted vibrancy sidebar (180px) */}
+      <aside className="notes-folders os-notes-sidebar w-[180px] shrink-0 border-r border-black/[0.08] flex flex-col overflow-hidden select-none">
         <div
           onPointerDown={chrome?.onDragStart}
           onDoubleClick={chrome?.onDoubleClick}
-          className={`h-[52px] px-[20px] flex items-center shrink-0 ${
+          className={`h-[46px] px-[18px] flex items-center shrink-0 ${
             chrome?.isMaximized ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
           }`}
         >
           {chrome?.trafficLights}
         </div>
-        <div className="px-2.5 pb-3 flex-1 overflow-auto os-scroll space-y-1">
-          <div
-            className="px-2 pb-1 text-[11px] font-semibold"
-            style={{ color: 'var(--sbar-muted)' }}
-          >
+        <div className="px-2 pb-3 flex-1 overflow-auto os-scroll space-y-0.5">
+          <div className="px-2.5 pb-1 text-[11px] font-semibold text-black/40">
             iCloud
           </div>
           {folders.map((folder) => {
@@ -1325,39 +1322,34 @@ export function NotesApp({ initialNoteId, onOpenApp }) {
                   setNoteId(folder.notes[0]?.id ?? '')
                   setQuery('')
                 }}
-                style={{
-                  background: active ? 'var(--notes-folder-sel)' : undefined,
-                  color: 'var(--sbar-fg)',
-                }}
-                className="w-full px-2.5 py-[6px] rounded-[7px] flex items-center justify-between text-[12.5px] font-medium hover:bg-black/[0.04] cursor-pointer"
+                className={`w-full px-2.5 py-[6px] rounded-[7px] flex items-center justify-between text-[13px] font-medium text-[#1d1d1f] transition-colors cursor-pointer ${
+                  active ? 'bg-black/[0.075]' : 'hover:bg-black/[0.04]'
+                }`}
               >
                 <span className="flex items-center gap-2 min-w-0">
                   <Folder
-                    className="h-[15px] w-[15px] shrink-0 text-[#f5b400] fill-[#f5b400]/28"
+                    className="h-[15px] w-[15px] shrink-0 text-[#d49b27] fill-[#d49b27]/22"
                     strokeWidth={1.8}
                   />
                   <span className="truncate">{folder.label}</span>
                 </span>
-                <span className="text-[11px] opacity-60 tabular-nums">{folder.notes.length}</span>
+                <span className="text-[12px] text-black/45 tabular-nums">{folder.notes.length}</span>
               </button>
             )
           })}
         </div>
       </aside>
 
-      {/* Col 2: Notes List with Instrument Serif lede & Search */}
-      <aside
-        className="notes-list-col border-r border-black/[0.08] flex flex-col overflow-hidden"
-        style={{ background: 'var(--notes-list-bg)', color: 'var(--win-fg)' }}
-      >
+      {/* Col 2: Pure white Notes List (245px) */}
+      <aside className="notes-list-col w-[245px] shrink-0 bg-white border-r border-black/[0.07] flex flex-col overflow-hidden text-[#1d1d1f]">
         <div
           onPointerDown={chrome?.onDragStart}
           onDoubleClick={chrome?.onDoubleClick}
-          className={`os-win-topbar h-[52px] px-4 flex items-center justify-between border-b border-black/[0.08] shrink-0 select-none ${
+          className={`os-win-topbar h-[46px] px-4 bg-white border-b border-black/[0.06] flex items-center justify-between shrink-0 select-none ${
             chrome?.isMaximized || chrome?.isPhone ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
           }`}
         >
-          <span className="text-[14px] font-semibold tracking-tight">{activeFolder.label}</span>
+          <span className="text-[15px] font-semibold tracking-[-0.015em] text-[#1d1d1f]">{activeFolder.label}</span>
           <button
             type="button"
             onClick={() => {
@@ -1371,15 +1363,15 @@ export function NotesApp({ initialNoteId, onOpenApp }) {
             }}
             onPointerDown={(e) => e.stopPropagation()}
             aria-label="Search notes"
-            className="h-6 w-6 rounded-md flex items-center justify-center hover:bg-black/6 dark:hover:bg-white/10 opacity-65 hover:opacity-100 cursor-pointer"
+            className="p-1.5 rounded-md flex items-center justify-center text-black/55 hover:text-black/90 hover:bg-black/[0.05] transition-colors cursor-pointer"
           >
-            <Search className="h-3.5 w-3.5" />
+            <Search className="h-[14px] w-[14px]" />
           </button>
         </div>
 
-        {/* Instrument Serif italic lede inside middle column */}
-        <div className="px-4 pt-3 pb-2 shrink-0">
-          <p className="font-editorial text-[17.5px] leading-snug" style={{ color: 'var(--win-sec)' }}>
+        {/* Instrument Serif italic tagline */}
+        <div className="px-4 pt-3.5 pb-2 shrink-0">
+          <p className="font-editorial italic text-[14.5px] leading-[1.35] text-[#6e6e73]">
             {NOTES_LEDE}
           </p>
           <div
@@ -1394,19 +1386,19 @@ export function NotesApp({ initialNoteId, onOpenApp }) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter notes…"
               tabIndex={searchOpen ? 0 : -1}
-              className="w-full h-7 px-2.5 rounded-lg text-[12px] bg-black/[0.06] dark:bg-white/10 focus:outline-none"
+              className="w-full h-7 px-2.5 rounded-lg text-[12px] bg-black/[0.06] focus:outline-none"
             />
           </div>
         </div>
 
         <div className="px-2 pb-3 overflow-auto os-scroll flex-1">
           {visibleNotes.length === 0 && (
-            <div className="px-3 py-6 text-center text-[12px]" style={{ color: 'var(--win-sec)' }}>
+            <div className="px-3 py-6 text-center text-[12px] text-[#6e6e73]">
               No matching notes
             </div>
           )}
           {visibleNotes.some((n) => n.pinned) && (
-            <div className="px-2.5 pt-1 pb-1 text-[12px] font-bold text-[#1d1d1f]">
+            <div className="px-2.5 pt-1 pb-1 text-[11.5px] font-bold text-[#1d1d1f]">
               Pinned
             </div>
           )}
@@ -1423,24 +1415,23 @@ export function NotesApp({ initialNoteId, onOpenApp }) {
                       setNoteId(n.id)
                       setMobileView('reader')
                     }}
-                    style={{
-                      background: active ? 'rgba(255, 224, 130, 0.72)' : undefined,
-                      color: 'var(--win-fg)',
-                    }}
-                    className={`w-full text-left rounded-[8px] px-2.5 py-[7px] transition-colors hover:bg-black/[0.04] cursor-pointer ${
-                      active ? '' : 'border-b border-black/[0.06] rounded-b-none'
+                    className={`w-full text-left px-3 py-2.5 transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#fbe082]/90 rounded-[8px]'
+                        : 'border-b border-black/[0.06] hover:bg-black/[0.03] rounded-[8px]'
                     }`}
                   >
-                    <div className="text-[12.5px] font-semibold leading-snug truncate">{n.title}</div>
-                    <div className="text-[11px] mt-0.5 leading-snug truncate" style={{ color: 'var(--win-sec)' }}>
-                      {n.date} · {n.subtitle}
+                    <div className="text-[13px] font-semibold text-[#1d1d1f] leading-snug truncate">{n.title}</div>
+                    <div className="text-[12px] mt-0.5 leading-snug truncate">
+                      <span className="text-black/70">{n.date}</span>{' '}
+                      <span className="text-black/55">{n.subtitle}</span>
                     </div>
                   </button>
                 )
               })}
           </div>
           {visibleNotes.some((n) => !n.pinned) && (
-            <div className="px-2.5 pt-3 pb-1 text-[12px] font-bold text-[#1d1d1f]">
+            <div className="px-2.5 pt-3 pb-1 text-[11.5px] font-bold text-[#1d1d1f]">
               {activeFolder.label}
             </div>
           )}
@@ -1457,17 +1448,16 @@ export function NotesApp({ initialNoteId, onOpenApp }) {
                       setNoteId(n.id)
                       setMobileView('reader')
                     }}
-                    style={{
-                      background: active ? 'rgba(255, 224, 130, 0.72)' : undefined,
-                      color: 'var(--win-fg)',
-                    }}
-                    className={`w-full text-left rounded-[8px] px-2.5 py-[7px] transition-colors hover:bg-black/[0.04] cursor-pointer ${
-                      active ? '' : 'border-b border-black/[0.06] rounded-b-none'
+                    className={`w-full text-left px-3 py-2.5 transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#fbe082]/90 rounded-[8px]'
+                        : 'border-b border-black/[0.06] hover:bg-black/[0.03] rounded-[8px]'
                     }`}
                   >
-                    <div className="text-[12.5px] font-semibold leading-snug truncate">{n.title}</div>
-                    <div className="text-[11px] mt-0.5 leading-snug truncate" style={{ color: 'var(--win-sec)' }}>
-                      {n.date} · {n.subtitle}
+                    <div className="text-[13px] font-semibold text-[#1d1d1f] leading-snug truncate">{n.title}</div>
+                    <div className="text-[12px] mt-0.5 leading-snug truncate">
+                      <span className="text-black/70">{n.date}</span>{' '}
+                      <span className="text-black/55">{n.subtitle}</span>
                     </div>
                   </button>
                 )
@@ -1476,15 +1466,12 @@ export function NotesApp({ initialNoteId, onOpenApp }) {
         </div>
       </aside>
 
-      {/* Col 3: Editorial Reader with toolbar icons & centered metadata */}
-      <div
-        className="notes-reader-col flex flex-col min-w-0 overflow-hidden"
-        style={{ background: 'var(--win-bg)', color: 'var(--win-fg)' }}
-      >
+      {/* Col 3: Pure white Editorial Reader with centered container */}
+      <div className="notes-reader-col bg-white text-[#1d1d1f] flex flex-col min-w-0 overflow-hidden">
         <div
           onPointerDown={chrome?.onDragStart}
           onDoubleClick={chrome?.onDoubleClick}
-          className={`os-win-topbar h-[52px] px-4 border-b border-black/[0.08] flex items-center justify-between shrink-0 select-none ${
+          className={`os-win-topbar h-[46px] px-4 bg-white border-b border-black/[0.06] flex items-center justify-between shrink-0 select-none ${
             chrome?.isMaximized || chrome?.isPhone ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
           }`}
         >
@@ -1498,10 +1485,9 @@ export function NotesApp({ initialNoteId, onOpenApp }) {
           </button>
           <div className="hidden sm:block" />
 
-          {/* Top-right macOS Notes toolbar icons */}
+          {/* Top-right macOS Notes toolbar icons (read-only: Aa + Share/Copy only) */}
           <div
             className="flex items-center gap-1"
-            style={{ color: 'var(--win-sec)' }}
             onPointerDown={(e) => e.stopPropagation()}
             onDoubleClick={(e) => e.stopPropagation()}
           >
@@ -1510,8 +1496,10 @@ export function NotesApp({ initialNoteId, onOpenApp }) {
               onClick={() => setLargeType((v) => !v)}
               title="Toggle text style"
               aria-label="Toggle text style"
-              className={`h-7 px-1.5 rounded-md flex items-center justify-center text-[12.5px] font-semibold tracking-tight hover:bg-black/[0.06] cursor-pointer ${
-                largeType ? 'text-[#d97706] bg-[#d97706]/10' : ''
+              className={`p-1.5 rounded-md flex items-center justify-center text-[12.5px] font-semibold tracking-tight transition-colors cursor-pointer ${
+                largeType
+                  ? 'text-[#d97706] bg-[#d97706]/10'
+                  : 'text-black/55 hover:text-black/90 hover:bg-black/[0.05]'
               }`}
             >
               Aa
@@ -1521,36 +1509,30 @@ export function NotesApp({ initialNoteId, onOpenApp }) {
               onClick={handleShare}
               title={copiedNote ? 'Copied!' : 'Copy note'}
               aria-label="Copy note"
-              className="h-7 w-7 rounded-md flex items-center justify-center hover:bg-black/6 dark:hover:bg-white/10 cursor-pointer"
+              className="p-1.5 rounded-md flex items-center justify-center text-black/55 hover:text-black/90 hover:bg-black/[0.05] transition-colors cursor-pointer"
             >
-              {copiedNote ? <Check className="h-4 w-4 text-emerald-500" /> : <Share className="h-4 w-4" />}
+              {copiedNote ? <Check className="h-[15px] w-[15px] text-emerald-500" /> : <Share className="h-[15px] w-[15px]" />}
             </button>
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 sm:px-10 py-6 os-scroll">
+        <div className="flex-1 overflow-y-auto os-scroll">
           {!activeNote ? (
-            <div className="h-full flex items-center justify-center text-[13px] opacity-55">
+            <div className="h-full flex items-center justify-center text-[13px] text-[#6e6e73]">
               Select a note to start reading.
             </div>
           ) : (
-          <div className="max-w-[700px] w-full min-w-0">
-            {/* Centered muted metadata */}
-            <div
-              className="text-center text-[11.5px] font-medium tracking-wide mb-4 truncate"
-              style={{ color: 'var(--win-sec)' }}
-            >
+          <div className="max-w-[660px] mx-auto px-8 sm:px-14 pt-3.5 pb-16 w-full min-w-0">
+            {/* Centered muted metadata aligned above the note title */}
+            <div className="text-center text-[11.5px] font-medium text-[#8e8e93] mb-5 truncate">
               {activeNote.date} · {activeFolder.label}
             </div>
 
             {/* Left-aligned editorial heading & italic lead */}
-            <h2 className="text-[28px] font-bold tracking-tight leading-[1.18] text-left break-words">
+            <h2 className="text-[26px] sm:text-[28px] font-bold tracking-[-0.025em] leading-[1.18] text-[#1d1d1f] text-left break-words">
               {activeNote.title}
             </h2>
-            <p
-              className="font-editorial text-[21px] mt-1.5 mb-5 leading-snug text-left break-words"
-              style={{ color: 'var(--win-sec)' }}
-            >
+            <p className="font-editorial italic text-[18px] leading-[1.4] text-[#6e6e73] mt-1.5 mb-5 text-left break-words">
               {activeNote.subtitle}
             </p>
 

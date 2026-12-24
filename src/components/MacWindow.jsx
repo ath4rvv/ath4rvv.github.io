@@ -411,17 +411,20 @@ export default function MacWindow({
         borderRadius: glassModal || fixedSize ? 14 : 12,
       }
 
+  const isNotes = id === 'notes'
   const appSurfaceClass = terminalChrome
     ? 'os-dark-surface os-term-glass text-[#f2f2f7]'
     : glassModal
       ? 'os-dark-surface os-glass-modal'
-      : alwaysLight
-        ? 'os-light-surface bg-white text-[#1d1d1f]'
-        : alwaysDark || darkChrome
-          ? 'os-dark-surface bg-[#1e1e20] text-[#f5f5f7]'
-          : customChrome
-            ? 'bg-transparent'
-            : ''
+      : isNotes
+        ? 'os-light-surface os-notes-window text-[#1d1d1f]'
+        : alwaysLight
+          ? 'os-light-surface bg-white text-[#1d1d1f]'
+          : alwaysDark || darkChrome
+            ? 'os-dark-surface bg-[#1e1e20] text-[#f5f5f7]'
+            : customChrome
+              ? 'bg-transparent'
+              : ''
 
   return (
     <motion.section
@@ -489,11 +492,11 @@ export default function MacWindow({
           : {}),
       }}
       className={`pointer-events-auto fixed flex flex-col overflow-hidden ${
-        !terminalChrome && !glassModal ? 'os-win-contain' : ''
+        !terminalChrome && !glassModal && !isNotes ? 'os-win-contain' : ''
       } ${
         slowMo ? 'transition-[left,top,width,height,border-radius] duration-[1400ms] ease-[cubic-bezier(0.2,0.8,0.2,1)]' : ''
       } ${isMaximized ? 'win-max' : ''} ${appSurfaceClass} ${
-        glassModal ? '' : isActive ? 'os-win-active os-win-focused' : 'os-win-inactive'
+        glassModal || isNotes ? '' : isActive ? 'os-win-active os-win-focused' : 'os-win-inactive'
       }`}
     >
       {/* 8-edge/corner invisible resize handles */}

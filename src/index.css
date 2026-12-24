@@ -423,8 +423,28 @@ body.calm *::after {
   background: rgba(238, 236, 242, 0.8);
 }
 
+/* Notes outer shell is transparent so left sidebar blurs real wallpaper & windows behind it */
+.os-notes-window {
+  background-color: transparent;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.34);
+}
+
+.win-max.os-notes-window {
+  border: none;
+  box-shadow: none;
+}
+
+.os-notes-sidebar,
+.win-max .os-notes-sidebar {
+  background-color: rgba(240, 238, 244, 0.72);
+  color: #1d1d1f;
+  -webkit-backdrop-filter: blur(38px) saturate(1.85) !important;
+  backdrop-filter: blur(38px) saturate(1.85) !important;
+}
+
 /* Disable sidebar blur on non-translucent windows when maximized for instant 60fps */
-.win-max .os-finder-sidebar:not(.os-translucent-sidebar) {
+.win-max .os-finder-sidebar:not(.os-translucent-sidebar):not(.os-notes-sidebar) {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
@@ -605,7 +625,7 @@ body.calm *::after {
 .notes-shell {
   container-type: inline-size;
   display: grid;
-  grid-template-columns: 190px 265px minmax(0, 1fr);
+  grid-template-columns: 180px 245px minmax(0, 1fr);
   height: 100%;
   width: 100%;
 }
