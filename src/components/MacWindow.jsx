@@ -392,7 +392,7 @@ export default function MacWindow({
           <span className="text-[15px] font-semibold truncate">{title}</span>
           <div className="w-14" />
         </div>
-        <div className="flex-1 min-h-0 overflow-hidden">
+        <div className="flex-1 w-full min-h-0 overflow-hidden">
           <WindowChromeContext.Provider value={{ ...chromeValue, trafficLights: null }}>
             {children}
           </WindowChromeContext.Provider>

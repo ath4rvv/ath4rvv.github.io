@@ -72,5 +72,12 @@
       "  4. Hit Empty inside Trash",
       "  5. Try \"monster\", \"aura\", \"touchgrass\", \"sudo hire athrvv\", or \"sudo rm -rf /\" here"
     ]
+  },
+  "asciiArt": {
+    "athrvv": "   ___  ______ __  __  ___   _   __ _   __\n  / _ |/_  __// /_/ / / _ \\ | | / /| | / /\n / __ |  / / / __  / / , _/ | |/ / | |/ /\n/_/ |_| /_/ /_/ /_/ /_/|_|  |___/  |___/\ni build websites that don't yell at you.",
+    "sleep": "┌──────────────────────────────┐\n│  SLEEP MONITOR  //  02:00 AM │\n├──────────────────────────────┤\n│  sleep    [██░░░░░░░░]  18%  │\n│  focus    [█████████░]  92%  │\n│  caffeine [██████████] 100%  │\n└──────────────────────────────┘\nstatus: \"one more commit\" (lied 4x)",
+    "vibe": " _____________________________\n|  _________________________  |\n| |  ( o )  ═══════  ( o )  | |\n| |_________________________| |\n|    late-night drive.mp3     |\n|_____/   o         o   \\_____|\n> now spinning: dark mode at 60fps",
+    "ship": "      /\\\n     /  \\\n    | /\\ |\n    | || |\n   /| || |\\\n  /_|_||_|_\\\n     /  \\\n    ( ** )\n      \\/\ndeploying to ath4rvv.github.io...\n0 warnings · 0 errors · shipped.",
+    "meow": "      |\\      _,,,---,,_\nZZZzz /,`.-'`'    -.  ;-;;,_\n     |,4-  ) )-,_. ,\\ (  `'-'\n    '---''(_/--'  `-'\\_)\nshh. don't wake the build server."
   }
 }

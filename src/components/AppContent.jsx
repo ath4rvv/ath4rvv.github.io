@@ -343,10 +343,11 @@ export function FinderApp({ isDark, onOpenApp, onOpenSpotlight, onShowToast, ini
                     onClick={(e) => {
                       e.stopPropagation()
                       setSelectedId(item.id)
+                      if (chrome?.isPhone) openItem(item)
                     }}
                     onDoubleClick={(e) => {
                       e.stopPropagation()
-                      openItem(item)
+                      if (!chrome?.isPhone) openItem(item)
                     }}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') openItem(item)
@@ -639,6 +640,11 @@ const TERMINAL_COMMANDS = [
   'clear',
   'matrix',
   'secret',
+  'athrvv',
+  'sleep',
+  'vibe',
+  'ship',
+  'meow',
   'echo ',
 ]
 
@@ -725,8 +731,13 @@ export function TerminalApp({
         type: 'output',
         text: [
           'Available commands:',
-          `  whoami         About ${SITE_PROFILE.fullName}`,
-          '  neofetch       System info & ASCII badge',
+          `  whoami           About ${SITE_PROFILE.fullName}`,
+          '  neofetch         System info',
+          '  athrvv           ASCII wordmark',
+          '  sleep            Sleep monitor',
+          '  vibe             Now spinning cassette',
+          '  ship             Deploy status',
+          '  meow             Build server cat',
           '  socials          Clickable links (GitHub, LinkedIn, X, IG)',
           '  monster          Crack open a cold White Monster',
           '  aura             Check your terminal aura',
@@ -753,6 +764,14 @@ export function TerminalApp({
       }
     } else if (lowerCmd === 'neofetch') {
       entry = { type: 'neofetch' }
+    } else if (
+      lowerCmd === 'athrvv' ||
+      lowerCmd === 'sleep' ||
+      lowerCmd === 'vibe' ||
+      lowerCmd === 'ship' ||
+      lowerCmd === 'meow'
+    ) {
+      entry = { type: 'ascii', text: TERMINAL_CONFIG.asciiArt?.[lowerCmd] ?? '' }
     } else if (lowerCmd === 'socials') {
       entry = { type: 'socials' }
     } else if (lowerCmd === 'monster') {
@@ -942,36 +961,39 @@ export function TerminalApp({
           if (entry.type === 'neofetch') {
             const res = `${window.innerWidth}×${window.innerHeight}`
             return (
-              <div key={idx} className="py-1.5 flex flex-col sm:flex-row gap-4 text-[12px] leading-[1.45]">
-                <pre className="text-[#64d2ff] font-mono-os shrink-0 select-none">{`   ___   ___  
-  / _ | / _ \\ 
- / __ |/ // / 
-/_/ |_|\\___/  
-  ${SITE_PROFILE.brand}-os`}</pre>
-                <div className="space-y-0.5">
-                  <div>
-                    <span className="text-[#30d158] font-semibold">{TERMINAL_CONFIG.user}</span>
-                    <span className="text-[#8e8e93]">@</span>
-                    <span className="text-[#30d158] font-semibold">{TERMINAL_CONFIG.host}</span>
-                  </div>
-                  <div className="text-[#636366]">---------------</div>
-                  <div>
-                    <span className="text-[#ffd60a]">OS:</span> {TERMINAL_CONFIG.osLabel}
-                  </div>
-                  <div>
-                    <span className="text-[#ffd60a]">Host:</span> {TERMINAL_CONFIG.hostLabel}
-                  </div>
-                  <div>
-                    <span className="text-[#ffd60a]">Shell:</span> {TERMINAL_CONFIG.shellLabel}
-                  </div>
-                  <div>
-                    <span className="text-[#ffd60a]">Theme:</span> {appearance === 'dark' ? 'Dark' : 'Light'} ({wallpaperMode === 'night' ? 'Night' : 'Day'})
-                  </div>
-                  <div>
-                    <span className="text-[#ffd60a]">Resolution:</span> {res}
-                  </div>
+              <div key={idx} className="py-1.5 text-[12px] leading-[1.45] space-y-0.5">
+                <div>
+                  <span className="text-[#30d158] font-semibold">{TERMINAL_CONFIG.user}</span>
+                  <span className="text-[#8e8e93]">@</span>
+                  <span className="text-[#30d158] font-semibold">{TERMINAL_CONFIG.host}</span>
+                </div>
+                <div className="text-[#636366]">---------------</div>
+                <div>
+                  <span className="text-[#ffd60a]">OS:</span> {TERMINAL_CONFIG.osLabel}
+                </div>
+                <div>
+                  <span className="text-[#ffd60a]">Host:</span> {TERMINAL_CONFIG.hostLabel}
+                </div>
+                <div>
+                  <span className="text-[#ffd60a]">Shell:</span> {TERMINAL_CONFIG.shellLabel}
+                </div>
+                <div>
+                  <span className="text-[#ffd60a]">Theme:</span> {appearance === 'dark' ? 'Dark' : 'Light'} ({wallpaperMode === 'night' ? 'Night' : 'Day'})
+                </div>
+                <div>
+                  <span className="text-[#ffd60a]">Resolution:</span> {res}
                 </div>
               </div>
+            )
+          }
+          if (entry.type === 'ascii') {
+            return (
+              <pre
+                key={idx}
+                className="py-1 font-mono-os text-[11px] sm:text-[12.5px] leading-[1.2] text-[#f2f2f7]/92 whitespace-pre overflow-x-auto"
+              >
+                {entry.text}
+              </pre>
             )
           }
           if (entry.type === 'socials') {
@@ -1887,8 +1909,19 @@ export function MusicApp() {
               {/* Seamless Apple Music Embedded Player (always light theme on white Music canvas) */}
               <div
                 ref={embedRef}
-                className="relative w-full min-w-0 max-w-full sm:max-w-[660px] rounded-[12px] overflow-hidden"
-                style={{ height: selectedAlbum.embedHeight, background: 'transparent' }}
+                className={`relative w-full min-w-0 max-w-full sm:max-w-[660px] rounded-[12px] overflow-hidden ${
+                  chrome?.isPhone ? 'self-stretch' : ''
+                }`}
+                style={
+                  chrome?.isPhone
+                    ? {
+                        width: '100%',
+                        maxWidth: '100%',
+                        height: `${selectedAlbum.embedHeight}px`,
+                        background: 'transparent',
+                      }
+                    : { height: selectedAlbum.embedHeight, background: 'transparent' }
+                }
               >
                 {iframeLoadedId !== selectedAlbum.id && (
                   <div
@@ -1909,7 +1942,11 @@ export function MusicApp() {
                   onLoad={() => setIframeLoadedId(selectedAlbum.id)}
                   allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
                   sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
-                  className="relative z-10 block w-full h-full min-w-0 max-w-full border-0"
+                  className={
+                    chrome?.isPhone
+                      ? 'absolute inset-0 z-10 block w-full h-full min-w-0 max-w-full border-0'
+                      : 'relative z-10 block w-full h-full min-w-0 max-w-full border-0'
+                  }
                   style={{
                     display: 'block',
                     width: '100%',
