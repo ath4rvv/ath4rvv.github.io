@@ -58,7 +58,7 @@ function computeInitialRects(vw, vh) {
     reminders: place(860, 560, 12, 2),
     mail: place(660, 450, -16, 4),
     trash: place(540, 340, 28, 12),
-    about: place(356, 434, 0, -12),
+    about: place(316, 404, 0, -12),
     aboutApp: place(292, 294, 0, -12),
     settings: place(720, 500, 0, -4),
   }
