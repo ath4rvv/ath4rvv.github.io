@@ -114,9 +114,68 @@ function formatShortIST(date) {
     .toLowerCase()
 }
 
+const SESSION_KEY = 'athrvv-session-v1'
+const VALID_APP_IDS = Object.keys(INITIAL_STATES)
+const VALID_DESKTOP_ICON_IDS = new Set(DESKTOP_ICONS.map((item) => item.id))
+
+function loadSessionState() {
+  try {
+    if (typeof window === 'undefined') return null
+    const raw = window.sessionStorage.getItem(SESSION_KEY)
+    if (!raw) return null
+    const data = JSON.parse(raw)
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return null
+
+    const appearance = data.appearance === 'dark' || data.appearance === 'light' ? data.appearance : 'light'
+    const wallpaperMode = data.wallpaperMode === 'night' || data.wallpaperMode === 'day' ? data.wallpaperMode : 'day'
+    const activeApp = VALID_APP_IDS.includes(data.activeApp) ? data.activeApp : 'finder'
+
+    const windows = { ...INITIAL_STATES }
+    let maxZ = 3
+    if (data.windows && typeof data.windows === 'object' && !Array.isArray(data.windows)) {
+      for (const id of VALID_APP_IDS) {
+        const entry = data.windows[id]
+        if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue
+        const z = typeof entry.zIndex === 'number' && Number.isFinite(entry.zIndex) && entry.zIndex > 0
+          ? entry.zIndex
+          : INITIAL_STATES[id].zIndex
+        windows[id] = {
+          isOpen: typeof entry.isOpen === 'boolean' ? entry.isOpen : INITIAL_STATES[id].isOpen,
+          isMinimized: typeof entry.isMinimized === 'boolean' ? entry.isMinimized : false,
+          isMaximized: typeof entry.isMaximized === 'boolean' ? entry.isMaximized : false,
+          zIndex: z,
+        }
+        if (z > maxZ) maxZ = z
+      }
+    }
+
+    const iconOffsets = {}
+    if (data.iconOffsets && typeof data.iconOffsets === 'object' && !Array.isArray(data.iconOffsets)) {
+      for (const [id, pos] of Object.entries(data.iconOffsets)) {
+        if (
+          VALID_DESKTOP_ICON_IDS.has(id) &&
+          pos &&
+          typeof pos === 'object' &&
+          typeof pos.x === 'number' &&
+          Number.isFinite(pos.x) &&
+          typeof pos.y === 'number' &&
+          Number.isFinite(pos.y)
+        ) {
+          iconOffsets[id] = { x: pos.x, y: pos.y }
+        }
+      }
+    }
+
+    return { appearance, wallpaperMode, activeApp, windows, iconOffsets, maxZ }
+  } catch {
+    return null
+  }
+}
+
 function App() {
-  const [appearance, setAppearance] = useState('light')
-  const [wallpaperMode, setWallpaperMode] = useState('day')
+  const [savedSession] = useState(loadSessionState)
+  const [appearance, setAppearance] = useState(() => savedSession?.appearance ?? 'light')
+  const [wallpaperMode, setWallpaperMode] = useState(() => savedSession?.wallpaperMode ?? 'day')
   const [brightness, setBrightness] = useState(100)
   const [volume, setVolume] = useState(72)
   const [hideDock, setHideDock] = useState(false)
@@ -127,7 +186,7 @@ function App() {
   const [activeOverlay, setActiveOverlay] = useState(null) // null | 'brand' | 'menu:<label>' | 'status' | 'controlCenter' | 'notificationCenter' | 'spotlight' | 'desktopMenu' | 'dockMenu'
   const [isAltHeld, setIsAltHeld] = useState(false)
   const [selectedDesktopId, setSelectedDesktopId] = useState(null)
-  const [iconOffsets, setIconOffsets] = useState({})
+  const [iconOffsets, setIconOffsets] = useState(() => savedSession?.iconOffsets ?? {})
   const iconDragRef = useRef(null)
   const [desktopMenu, setDesktopMenu] = useState(null)
   const [ctxSubmenu, setCtxSubmenu] = useState(null)
@@ -142,25 +201,23 @@ function App() {
   const [isPhone, setIsPhone] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   )
-  // Show Lock Screen immediately when opened on mobile; desktop starts unlocked so portfolio shines right away
-  const [locked, setLocked] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 768 : false
-  )
-  const [windows, setWindows] = useState(INITIAL_STATES)
+  // Always start on LockScreen on fresh load or reload (never persisted unlocked)
+  const [locked, setLocked] = useState(true)
+  const [windows, setWindows] = useState(() => savedSession?.windows ?? INITIAL_STATES)
   const [rects, setRects] = useState(() =>
     computeInitialRects(
       typeof window !== 'undefined' ? window.innerWidth : 1280,
       typeof window !== 'undefined' ? window.innerHeight : 760
     )
   )
-  const [activeApp, setActiveApp] = useState('finder')
+  const [activeApp, setActiveApp] = useState(() => savedSession?.activeApp ?? 'finder')
   const [aboutAppTarget, setAboutAppTarget] = useState('finder')
   const [slowMoWin, setSlowMoWin] = useState(null)
   const [exitModes, setExitModes] = useState({})
   const [toastMsg, setToastMsg] = useState(null)
   const [wordmarkWave, setWordmarkWave] = useState(0)
   const [now, setNow] = useState(() => new Date())
-  const zCounterRef = useRef(3)
+  const zCounterRef = useRef(savedSession?.maxZ ?? 3)
   const windowsRef = useRef(windows)
   useEffect(() => {
     windowsRef.current = windows
@@ -219,6 +276,24 @@ function App() {
   useEffect(() => {
     document.body.classList.toggle('calm', reduceMotion)
   }, [reduceMotion])
+
+  // Persist lightweight desktop session state (never locked, Notes edits, or Reminders items)
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(
+        SESSION_KEY,
+        JSON.stringify({
+          appearance,
+          wallpaperMode,
+          activeApp,
+          windows,
+          iconOffsets,
+        })
+      )
+    } catch {
+      // Ignore storage quota or restricted sessionStorage environments
+    }
+  }, [appearance, wallpaperMode, activeApp, windows, iconOffsets])
 
   useEffect(() => {
     const onResize = () => {

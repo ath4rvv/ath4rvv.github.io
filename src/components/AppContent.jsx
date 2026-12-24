@@ -21,9 +21,7 @@ import {
   Accessibility,
   Sliders,
   Image as ImageIcon,
-  SquarePen,
   Share,
-  CheckCircle2,
   BookOpen,
   Folder,
   Plus,
@@ -1238,34 +1236,16 @@ function writeStoredJson(key, value) {
 
 export function NotesApp({ initialNoteId }) {
   const chrome = useWindowChrome()
-  const [folders, setFolders] = useState(NOTES_FOLDERS)
-  const [folderId, setFolderId] = useState(() => {
-    const saved = readStoredJson('athrvv-notes-folder-id', null)
-    if (saved && NOTES_FOLDERS.some((f) => f.id === saved)) return saved
-    return NOTES_FOLDERS[0]?.id ?? ''
-  })
-  const [noteId, setNoteId] = useState(() => {
-    if (initialNoteId) return initialNoteId
-    const saved = readStoredJson('athrvv-notes-note-id', null)
-    if (saved && NOTES_FOLDERS.some((f) => f.notes.some((n) => n.id === saved))) return saved
-    return NOTES_FOLDERS[0]?.notes[0]?.id ?? ''
-  })
+  const folders = NOTES_FOLDERS
+  const [folderId, setFolderId] = useState(() => NOTES_FOLDERS[0]?.id ?? '')
+  const [noteId, setNoteId] = useState(() => initialNoteId ?? NOTES_FOLDERS[0]?.notes[0]?.id ?? '')
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [largeType, setLargeType] = useState(false)
-  const [isEditing, setIsEditing] = useState(false)
   const [copiedNote, setCopiedNote] = useState(false)
   const [mobileView, setMobileView] = useState('reader')
   const searchInputRef = useRef(null)
   const noteCopyTimerRef = useRef(null)
-
-  useEffect(() => {
-    if (folderId) writeStoredJson('athrvv-notes-folder-id', folderId)
-  }, [folderId])
-
-  useEffect(() => {
-    if (noteId) writeStoredJson('athrvv-notes-note-id', noteId)
-  }, [noteId])
 
   useEffect(() => {
     return () => {
@@ -1285,46 +1265,6 @@ export function NotesApp({ initialNoteId }) {
 
   const activeNote =
     activeFolder.notes.find((n) => n.id === noteId) ?? visibleNotes[0] ?? activeFolder.notes[0] ?? null
-
-  const updateBody = (value) => {
-    if (!activeNote) return
-    setFolders((prev) =>
-      prev.map((f) =>
-        f.id === activeFolder.id
-          ? {
-              ...f,
-              notes: f.notes.map((n) =>
-                n.id === activeNote.id ? { ...n, body: value, date: 'Edited' } : n
-              ),
-            }
-          : f
-      )
-    )
-  }
-
-  const handleCompose = () => {
-    const id = `note-${Date.now()}`
-    const fresh = {
-      id,
-      title: 'Untitled Note',
-      date: 'Just now',
-      pinned: false,
-      subtitle: 'Start writing…',
-      body: '',
-    }
-    setFolders((prev) =>
-      prev.map((f) => (f.id === activeFolder.id ? { ...f, notes: [fresh, ...f.notes] } : f))
-    )
-    setNoteId(id)
-    setIsEditing(true)
-    setMobileView('reader')
-  }
-
-  const handleInsertCheck = () => {
-    if (!activeNote) return
-    updateBody(`${activeNote.body}${activeNote.body.endsWith('\n') ? '' : '\n'}- `)
-    setIsEditing(true)
-  }
 
   const handleShare = () => {
     if (!activeNote) return
@@ -1367,7 +1307,6 @@ export function NotesApp({ initialNoteId }) {
                 onClick={() => {
                   setFolderId(folder.id)
                   setNoteId(folder.notes[0]?.id ?? '')
-                  setIsEditing(false)
                   setQuery('')
                 }}
                 style={{
@@ -1466,7 +1405,6 @@ export function NotesApp({ initialNoteId }) {
                     type="button"
                     onClick={() => {
                       setNoteId(n.id)
-                      setIsEditing(false)
                       setMobileView('reader')
                     }}
                     style={{
@@ -1501,7 +1439,6 @@ export function NotesApp({ initialNoteId }) {
                     type="button"
                     onClick={() => {
                       setNoteId(n.id)
-                      setIsEditing(false)
                       setMobileView('reader')
                     }}
                     style={{
@@ -1552,15 +1489,6 @@ export function NotesApp({ initialNoteId }) {
             onPointerDown={(e) => e.stopPropagation()}
             onDoubleClick={(e) => e.stopPropagation()}
           >
-            {isEditing && (
-              <button
-                type="button"
-                onClick={() => setIsEditing(false)}
-                className="h-7 px-2 rounded-md text-[12px] font-semibold text-[#007aff] hover:bg-[#007aff]/10 cursor-pointer"
-              >
-                Done
-              </button>
-            )}
             <button
               type="button"
               onClick={() => setLargeType((v) => !v)}
@@ -1574,15 +1502,6 @@ export function NotesApp({ initialNoteId }) {
             </button>
             <button
               type="button"
-              onClick={handleInsertCheck}
-              title="Add checklist item"
-              aria-label="Add checklist item"
-              className="h-7 w-7 rounded-md flex items-center justify-center hover:bg-black/[0.06] cursor-pointer"
-            >
-              <CheckCircle2 className="h-[16px] w-[16px]" strokeWidth={1.6} />
-            </button>
-            <button
-              type="button"
               onClick={handleShare}
               title={copiedNote ? 'Copied!' : 'Copy note'}
               aria-label="Copy note"
@@ -1590,22 +1509,13 @@ export function NotesApp({ initialNoteId }) {
             >
               {copiedNote ? <Check className="h-4 w-4 text-emerald-500" /> : <Share className="h-4 w-4" />}
             </button>
-            <button
-              type="button"
-              onClick={handleCompose}
-              title="New note"
-              aria-label="New note"
-              className="h-7 w-7 rounded-md flex items-center justify-center hover:bg-black/6 dark:hover:bg-white/10 cursor-pointer"
-            >
-              <SquarePen className="h-4 w-4" />
-            </button>
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto px-8 sm:px-11 pt-8 pb-10 os-scroll">
           {!activeNote ? (
             <div className="h-full flex items-center justify-center text-[13px] opacity-55">
-              Select or create a note to start reading.
+              Select a note to start reading.
             </div>
           ) : (
           <div className="max-w-[680px] mx-auto w-full min-w-0">
@@ -1628,28 +1538,10 @@ export function NotesApp({ initialNoteId }) {
               {activeNote.subtitle}
             </p>
 
-            {/* Crisp editorial reading view by default; double-click or compose to edit */}
-            {isEditing ? (
-              <textarea
-                value={activeNote.body}
-                onChange={(e) => updateBody(e.target.value)}
-                autoFocus
-                spellCheck={false}
-                aria-label="Note editor"
-                style={{ color: 'var(--win-fg)', lineHeight: 1.7 }}
-                className={`notes-textarea block min-h-[360px] w-full resize-none bg-transparent focus:outline-none ${
-                  largeType ? 'text-[16px]' : 'text-[14.5px]'
-                }`}
-              />
-            ) : (
-              <div
-                onDoubleClick={() => setIsEditing(true)}
-                title="Double-click to edit"
-                className="min-h-[200px] break-words"
-              >
-                <NoteEssayBody body={activeNote.body} largeType={largeType} />
-              </div>
-            )}
+            {/* Read-only editorial view sourced directly from src/data/notes.json */}
+            <div className="min-h-[200px] break-words">
+              <NoteEssayBody body={activeNote.body} largeType={largeType} />
+            </div>
 
             {activeNote.linkUrl && activeNote.linkLabel && (
               <a
@@ -2093,25 +1985,20 @@ export function MusicApp() {
 
 export function RemindersApp() {
   const chrome = useWindowChrome()
-  const [doneById, setDoneById] = useState(() => readStoredJson('athrvv-reminders-done', {}))
-  const [extraItemsByListId, setExtraItemsByListId] = useState(() => readStoredJson('athrvv-reminders-extra', {}))
+  // Session-only checkbox state keyed by permanent item id (never persisted to localStorage)
+  const [doneById, setDoneById] = useState({})
   const lists = useMemo(
     () =>
-      REMINDER_LISTS.map((list) => {
-        const merged = [...list.items, ...(extraItemsByListId[list.id] ?? [])]
-        return {
-          ...list,
-          items: merged.map((item) => ({
-            ...item,
-            done: item.id in doneById ? Boolean(doneById[item.id]) : Boolean(item.done),
-          })),
-        }
-      }),
-    [doneById, extraItemsByListId]
+      REMINDER_LISTS.map((list) => ({
+        ...list,
+        items: list.items.map((item) => ({
+          ...item,
+          done: item.id in doneById ? Boolean(doneById[item.id]) : Boolean(item.done),
+        })),
+      })),
+    [doneById]
   )
   const [viewMode, setViewMode] = useState('all') // 'all' | 'today' | list.id
-  const [adding, setAdding] = useState(false)
-  const [newText, setNewText] = useState('')
   const [todayDay] = useState(() => new Date().getDate())
 
   const totals = useMemo(() => {
@@ -2139,29 +2026,7 @@ export function RemindersApp() {
   const toggleItem = (_listId, itemId) => {
     const current = lists.flatMap((l) => l.items).find((i) => i.id === itemId)
     const nextDone = current ? !current.done : true
-    setDoneById((prev) => {
-      const next = { ...prev, [itemId]: nextDone }
-      writeStoredJson('athrvv-reminders-done', next)
-      return next
-    })
-  }
-
-  const handleAddItem = (e) => {
-    e.preventDefault()
-    const trimmed = newText.trim()
-    if (!trimmed || lists.length === 0) return
-    const targetId = visibleLists[0]?.id ?? lists[0].id
-    const freshItem = { id: `r-${Date.now()}`, text: trimmed, done: false }
-    setExtraItemsByListId((prev) => {
-      const next = {
-        ...prev,
-        [targetId]: [...(prev[targetId] ?? []), freshItem],
-      }
-      writeStoredJson('athrvv-reminders-extra', next)
-      return next
-    })
-    setNewText('')
-    setAdding(false)
+    setDoneById((prev) => ({ ...prev, [itemId]: nextDone }))
   }
 
   return (
@@ -2304,16 +2169,6 @@ export function RemindersApp() {
           }`}
         >
           <span className="text-[15px] font-semibold tracking-tight">{REMINDERS_WINDOW_TITLE}</span>
-          <button
-            type="button"
-            onClick={() => setAdding((v) => !v)}
-            onPointerDown={(e) => e.stopPropagation()}
-            aria-label="Add reminder"
-            title="Add reminder"
-            className="h-7 w-7 rounded-md flex items-center justify-center hover:bg-black/6 dark:hover:bg-white/10 opacity-75 hover:opacity-100 cursor-pointer"
-          >
-            <Plus className="h-4 w-4" strokeWidth={2.2} />
-          </button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-7 pt-6 pb-8 os-scroll">
@@ -2342,26 +2197,6 @@ export function RemindersApp() {
           >
             {pageHeading}
           </h2>
-
-          {adding && (
-            <form onSubmit={handleAddItem} className="mb-5 flex items-center gap-2 os-hairline-b pb-3">
-              <span className="h-[18px] w-[18px] rounded-full border border-zinc-400/70 shrink-0" />
-              <input
-                type="text"
-                value={newText}
-                onChange={(e) => setNewText(e.target.value)}
-                placeholder={`New item in ${visibleLists[0]?.title ?? 'list'}…`}
-                autoFocus
-                className="flex-1 bg-transparent text-[13.5px] focus:outline-none placeholder:opacity-45"
-              />
-              <button
-                type="submit"
-                className="px-2.5 py-1 rounded-full bg-[#007aff] text-white text-[11.5px] font-semibold cursor-pointer"
-              >
-                Add
-              </button>
-            </form>
-          )}
 
           {/* Flat section groups with 18px hollow circular checkboxes */}
           <div className="space-y-6">
