@@ -380,17 +380,16 @@ body.calm *::after {
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.42);
 }
 
-/* Frosted Liquid Glass dark charcoal modal surface for About Atharv & About <App> dialogs */
+/* Dense native macOS dark charcoal modal surface for About Atharv & About <App> dialogs */
 .os-glass-modal {
-  background: var(--modal-glass-bg);
+  background: rgba(24, 24, 28, 0.94);
   color: #f5f5f7;
-  backdrop-filter: blur(20px) saturate(1.6);
-  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(28px) saturate(1.4);
+  -webkit-backdrop-filter: blur(28px) saturate(1.4);
   box-shadow:
-    0 26px 68px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.12),
-    0 0 0 0.5px rgba(0, 0, 0, 0.45);
+    0 26px 68px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 /* Avoid stacking backdrop-filter inside windows for locked 60fps compositing */
@@ -575,9 +574,9 @@ body.calm *::after {
 
 .os-term-glass,
 .win-max.os-term-glass {
-  background: rgba(20, 20, 24, 0.88);
-  backdrop-filter: blur(36px) saturate(1.45) !important;
-  -webkit-backdrop-filter: blur(36px) saturate(1.45) !important;
+  background: rgba(20, 20, 24, 0.8);
+  backdrop-filter: blur(44px) saturate(1.45) !important;
+  -webkit-backdrop-filter: blur(44px) saturate(1.45) !important;
 }
 
 .os-term-bar {

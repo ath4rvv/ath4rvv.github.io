@@ -481,7 +481,9 @@ export default function MacWindow({
           ? { background: 'var(--win-bg)', color: 'var(--win-fg)' }
           : {}),
       }}
-      className={`pointer-events-auto fixed flex flex-col overflow-hidden os-win-contain ${
+      className={`pointer-events-auto fixed flex flex-col overflow-hidden ${
+        !terminalChrome && !glassModal ? 'os-win-contain' : ''
+      } ${
         slowMo ? 'transition-[left,top,width,height,border-radius] duration-[1400ms] ease-[cubic-bezier(0.2,0.8,0.2,1)]' : ''
       } ${isMaximized ? 'win-max' : ''} ${appSurfaceClass} ${
         glassModal ? '' : isActive ? 'os-win-active os-win-focused' : 'os-win-inactive'

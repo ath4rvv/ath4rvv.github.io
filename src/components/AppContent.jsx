@@ -1048,7 +1048,7 @@ export function TerminalApp({
         <div ref={bottomRef} />
       </div>
 
-      <div className="px-[16px] py-[9px] border-t border-white/[0.08] bg-[rgba(24,24,28,0.90)] flex flex-wrap items-center justify-between gap-2 text-[12px] text-white/65 font-sans shrink-0">
+      <div className="px-[16px] py-[9px] border-t border-white/[0.08] bg-[rgba(22,22,26,0.90)] flex flex-wrap items-center justify-between gap-2 text-[12px] text-white/65 font-sans shrink-0">
         <span>{TERMINAL_CONFIG.footerCaption}</span>
         <div className="flex items-center gap-2">
           <button
