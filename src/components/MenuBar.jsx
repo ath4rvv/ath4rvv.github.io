@@ -239,11 +239,28 @@ export default function MenuBar({
           <button
             type="button"
             onClick={() => onSetOverlay?.(openMenu === 'brand' ? null : 'brand')}
-            className={`h-[20px] px-2 rounded font-wordmark text-[14.5px] leading-none tracking-[-0.025em] inline-flex items-center justify-center transition-colors cursor-pointer ${
+            aria-label={SITE_PROFILE.menuBrand}
+            className={`mb-brand-btn relative h-[20px] px-2 rounded font-wordmark text-[14.5px] leading-none tracking-[-0.025em] inline-flex items-center justify-center transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               openMenu === 'brand' ? 'bg-white/22' : 'hover:bg-white/16'
             }`}
           >
-            {SITE_PROFILE.menuBrand}
+            {/* Invisible spacer locks exact button width so neighboring menu items never shift */}
+            <span className="invisible pointer-events-none select-none" aria-hidden="true">
+              {SITE_PROFILE.menuBrand}
+            </span>
+            <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              {SITE_PROFILE.menuBrand.split('').map((ch, idx) => (
+                <span
+                  key={idx}
+                  data-alt={idx % 2 === 0 ? 'up' : 'down'}
+                  data-accent={idx === 1 || idx === 3 ? 'true' : undefined}
+                  style={{ transitionDelay: `${idx * 35}ms` }}
+                  className="mb-brand-letter"
+                >
+                  {ch}
+                </span>
+              ))}
+            </span>
           </button>
 
           <nav className="hidden md:flex items-center gap-0.5 relative">

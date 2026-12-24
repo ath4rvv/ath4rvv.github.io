@@ -415,10 +415,52 @@ body.calm *::after {
   -webkit-backdrop-filter: none;
 }
 
-/* Disable sidebar blur & isolate paint when window is maximized for instant 60fps */
-.win-max .os-finder-sidebar {
+/* Soft frosted translucent sidebars specifically for Notes & Reminders (matches reference) */
+.os-light-surface .os-translucent-sidebar {
+  background: rgba(238, 236, 242, 0.76);
+  color: #1d1d1f;
+  backdrop-filter: blur(24px) saturate(1.65);
+  -webkit-backdrop-filter: blur(24px) saturate(1.65);
+}
+
+.dark .os-light-surface .os-translucent-sidebar {
+  background: rgba(238, 236, 242, 0.8);
+}
+
+/* Disable sidebar blur on non-translucent windows when maximized for instant 60fps */
+.win-max .os-finder-sidebar:not(.os-translucent-sidebar) {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+
+/* MenuBar brand wordmark kinetic hover animation (GPU-only, zero layout shift) */
+.mb-brand-letter {
+  display: inline-block;
+  transform: translate3d(0, 0, 0) rotate(0deg);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.mb-brand-btn:hover .mb-brand-letter[data-alt='up'] {
+  transform: translate3d(0, -2px, 0) rotate(-5deg);
+}
+
+.mb-brand-btn:hover .mb-brand-letter[data-alt='down'] {
+  transform: translate3d(0, 1.5px, 0) rotate(4deg);
+}
+
+.mb-brand-btn:hover .mb-brand-letter[data-accent='true'] {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mb-brand-letter,
+  .mb-brand-btn:hover .mb-brand-letter {
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 .os-win-contain {

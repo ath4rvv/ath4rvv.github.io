@@ -1159,7 +1159,7 @@ function NoteEssayBody({ body, largeType }) {
     blocks.push({ type: 'p', text: paraLines.join(' ') })
   }
 
-  const bodySize = largeType ? 'text-[16px]' : 'text-[14.5px]'
+  const bodySize = largeType ? 'text-[16.5px]' : 'text-[15px]'
 
   return (
     <div className="space-y-4">
@@ -1209,7 +1209,7 @@ function NoteEssayBody({ body, largeType }) {
           )
         }
         return (
-          <p key={idx} className={`text-[#2c2c2e] leading-[1.7] ${bodySize}`}>
+          <p key={idx} className={`text-[#2c2c2e] leading-[1.65] ${bodySize}`}>
             {renderInlineCode(block.text)}
           </p>
         )
@@ -1281,8 +1281,8 @@ export function NotesApp({ initialNoteId }) {
       data-mobile-view={mobileView}
       style={{ color: 'var(--win-fg)' }}
     >
-      {/* Col 1: Full-height frosted sidebar */}
-      <aside className="notes-folders os-finder-sidebar os-hairline-r flex flex-col overflow-hidden select-none">
+      {/* Col 1: Full-height frosted translucent sidebar */}
+      <aside className="notes-folders os-finder-sidebar os-translucent-sidebar border-r border-black/[0.08] flex flex-col overflow-hidden select-none">
         <div
           onPointerDown={chrome?.onDragStart}
           onDoubleClick={chrome?.onDoubleClick}
@@ -1332,7 +1332,7 @@ export function NotesApp({ initialNoteId }) {
 
       {/* Col 2: Notes List with Instrument Serif lede & Search */}
       <aside
-        className="notes-list-col os-hairline-r flex flex-col overflow-hidden"
+        className="notes-list-col border-r border-black/[0.08] flex flex-col overflow-hidden"
         style={{ background: 'var(--notes-list-bg)', color: 'var(--win-fg)' }}
       >
         <div
@@ -1409,15 +1409,15 @@ export function NotesApp({ initialNoteId }) {
                       setMobileView('reader')
                     }}
                     style={{
-                      background: active ? 'var(--notes-sel)' : undefined,
+                      background: active ? 'rgba(255, 224, 130, 0.72)' : undefined,
                       color: 'var(--win-fg)',
                     }}
-                    className={`w-full text-left rounded-[8px] px-3 py-2 transition-colors hover:bg-black/[0.04] cursor-pointer ${
+                    className={`w-full text-left rounded-[8px] px-2.5 py-[7px] transition-colors hover:bg-black/[0.04] cursor-pointer ${
                       active ? '' : 'border-b border-black/[0.06] rounded-b-none'
                     }`}
                   >
-                    <div className="text-[12.5px] font-semibold truncate">{n.title}</div>
-                    <div className="text-[11px] mt-0.5 truncate" style={{ color: 'var(--win-sec)' }}>
+                    <div className="text-[12.5px] font-semibold leading-snug truncate">{n.title}</div>
+                    <div className="text-[11px] mt-0.5 leading-snug truncate" style={{ color: 'var(--win-sec)' }}>
                       {n.date} · {n.subtitle}
                     </div>
                   </button>
@@ -1443,15 +1443,15 @@ export function NotesApp({ initialNoteId }) {
                       setMobileView('reader')
                     }}
                     style={{
-                      background: active ? 'var(--notes-sel)' : undefined,
+                      background: active ? 'rgba(255, 224, 130, 0.72)' : undefined,
                       color: 'var(--win-fg)',
                     }}
-                    className={`w-full text-left rounded-[8px] px-3 py-2 transition-colors hover:bg-black/[0.04] cursor-pointer ${
+                    className={`w-full text-left rounded-[8px] px-2.5 py-[7px] transition-colors hover:bg-black/[0.04] cursor-pointer ${
                       active ? '' : 'border-b border-black/[0.06] rounded-b-none'
                     }`}
                   >
-                    <div className="text-[12.5px] font-semibold truncate">{n.title}</div>
-                    <div className="text-[11px] mt-0.5 truncate" style={{ color: 'var(--win-sec)' }}>
+                    <div className="text-[12.5px] font-semibold leading-snug truncate">{n.title}</div>
+                    <div className="text-[11px] mt-0.5 leading-snug truncate" style={{ color: 'var(--win-sec)' }}>
                       {n.date} · {n.subtitle}
                     </div>
                   </button>
@@ -1513,23 +1513,23 @@ export function NotesApp({ initialNoteId }) {
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-8 sm:px-11 pt-8 pb-10 os-scroll">
+        <div className="flex-1 overflow-y-auto px-6 sm:px-10 py-6 os-scroll">
           {!activeNote ? (
             <div className="h-full flex items-center justify-center text-[13px] opacity-55">
               Select a note to start reading.
             </div>
           ) : (
-          <div className="max-w-[680px] mx-auto w-full min-w-0">
+          <div className="max-w-[700px] w-full min-w-0">
             {/* Centered muted metadata */}
             <div
-              className="text-center text-[11.5px] font-medium tracking-wide mb-5 truncate"
+              className="text-center text-[11.5px] font-medium tracking-wide mb-4 truncate"
               style={{ color: 'var(--win-sec)' }}
             >
               {activeNote.date} · {activeFolder.label}
             </div>
 
             {/* Left-aligned editorial heading & italic lead */}
-            <h2 className="text-[27px] font-bold tracking-tight leading-[1.2] text-left break-words">
+            <h2 className="text-[28px] font-bold tracking-tight leading-[1.18] text-left break-words">
               {activeNote.title}
             </h2>
             <p
@@ -1549,7 +1549,7 @@ export function NotesApp({ initialNoteId }) {
                 href={activeNote.linkUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-8 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-black/[0.05] hover:bg-black/[0.09] text-[#1d1d1f] dark:bg-white/[0.1] dark:hover:bg-white/[0.16] dark:text-[#f5f5f7] shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.18)] transition-colors break-words"
+                className="mt-8 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[13px] font-medium text-[#007AFF] bg-[#007AFF]/10 border border-[#007AFF]/25 hover:bg-[#007AFF]/18 hover:border-[#007AFF]/40 transition-colors break-words"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -2040,9 +2040,9 @@ export function RemindersApp() {
 
   return (
     <div className="flex h-full overflow-hidden">
-      {/* 210px translucent Apple Reminders sidebar */}
+      {/* 210px frosted translucent Apple Reminders sidebar */}
       {!chrome?.isPhone && (
-        <aside className="os-finder-sidebar os-hairline-r w-[210px] shrink-0 flex flex-col select-none">
+        <aside className="os-finder-sidebar os-translucent-sidebar border-r border-black/[0.08] w-[210px] shrink-0 flex flex-col select-none">
           <div
             onPointerDown={chrome?.onDragStart}
             onDoubleClick={chrome?.onDoubleClick}
@@ -2054,32 +2054,29 @@ export function RemindersApp() {
           </div>
 
           <div className="px-2.5 pb-4 space-y-4 overflow-auto os-scroll flex-1">
-            {/* Compact 2-column summary tiles: All (charcoal active) & Today */}
+            {/* Compact 2-column summary tiles matching reference proportions */}
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setViewMode('all')}
-                className={`rounded-[11px] px-2.5 py-2 text-left transition-colors cursor-pointer ${
-                  viewMode === 'all' ? 'shadow-sm' : 'shadow-[0_0_0_0.5px_var(--win-sep)] hover:opacity-90'
+                className={`rounded-xl px-2.5 py-2 text-left transition-colors cursor-pointer ${
+                  viewMode === 'all'
+                    ? 'bg-[#525257] text-white shadow-[0_2px_6px_rgba(0,0,0,0.14)]'
+                    : 'bg-white text-[#1d1d1f] border border-black/[0.06] shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:bg-white/95'
                 }`}
-                style={{
-                  background: viewMode === 'all' ? '#48484a' : 'var(--win-card)',
-                  color: viewMode === 'all' ? '#ffffff' : 'var(--win-fg)',
-                }}
               >
                 <span
-                  className="h-[22px] w-[22px] rounded-full flex items-center justify-center"
-                  style={{
-                    background: viewMode === 'all' ? 'rgba(255,255,255,0.22)' : '#636366',
-                    color: '#ffffff',
-                  }}
+                  className={`h-[22px] w-[22px] rounded-full flex items-center justify-center ${
+                    viewMode === 'all' ? 'bg-white text-[#3a3a3c]' : 'bg-[#525257] text-white'
+                  }`}
                 >
                   <List className="h-3 w-3" strokeWidth={2.4} />
                 </span>
                 <div className="mt-2 flex items-baseline justify-between gap-1">
                   <span
-                    className="text-[11px] font-semibold leading-none"
-                    style={{ color: viewMode === 'all' ? 'rgba(255,255,255,0.92)' : 'var(--win-sec)' }}
+                    className={`text-[11px] font-semibold leading-none ${
+                      viewMode === 'all' ? 'text-white/92' : 'text-[#6e6e73]'
+                    }`}
                   >
                     All
                   </span>
@@ -2092,27 +2089,24 @@ export function RemindersApp() {
               <button
                 type="button"
                 onClick={() => setViewMode('today')}
-                className={`rounded-[11px] px-2.5 py-2 text-left transition-colors cursor-pointer ${
-                  viewMode === 'today' ? 'shadow-sm' : 'shadow-[0_0_0_0.5px_var(--win-sep)] hover:opacity-90'
+                className={`rounded-xl px-2.5 py-2 text-left transition-colors cursor-pointer ${
+                  viewMode === 'today'
+                    ? 'bg-[#007AFF] text-white shadow-[0_2px_6px_rgba(0,122,255,0.28)]'
+                    : 'bg-white text-[#1d1d1f] border border-black/[0.06] shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:bg-white/95'
                 }`}
-                style={{
-                  background: viewMode === 'today' ? '#007aff' : 'var(--win-card)',
-                  color: viewMode === 'today' ? '#ffffff' : 'var(--win-fg)',
-                }}
               >
                 <span
-                  className="h-[22px] w-[22px] rounded-full flex items-center justify-center text-[10.5px] font-bold tabular-nums leading-none"
-                  style={{
-                    background: viewMode === 'today' ? 'rgba(255,255,255,0.24)' : '#007aff',
-                    color: '#ffffff',
-                  }}
+                  className={`h-[22px] w-[22px] rounded-full flex items-center justify-center text-[10.5px] font-bold tabular-nums leading-none ${
+                    viewMode === 'today' ? 'bg-white text-[#007AFF]' : 'bg-[#007AFF] text-white'
+                  }`}
                 >
                   {todayDay}
                 </span>
                 <div className="mt-2 flex items-baseline justify-between gap-1">
                   <span
-                    className="text-[11px] font-semibold leading-none"
-                    style={{ color: viewMode === 'today' ? 'rgba(255,255,255,0.92)' : 'var(--win-sec)' }}
+                    className={`text-[11px] font-semibold leading-none ${
+                      viewMode === 'today' ? 'text-white/92' : 'text-[#6e6e73]'
+                    }`}
                   >
                     Today
                   </span>
@@ -2168,12 +2162,12 @@ export function RemindersApp() {
         className="flex-1 flex flex-col min-w-0"
         style={{ background: 'var(--win-bg)', color: 'var(--win-fg)' }}
       >
-        {/* Top bar (solid opaque surface so scrolling items never peek behind it) */}
+        {/* Top bar (solid opaque surface + crisp hairline so scrolling items never peek behind it) */}
         <div
           onPointerDown={chrome?.onDragStart}
           onDoubleClick={chrome?.onDoubleClick}
           style={{ background: 'var(--win-bg)' }}
-          className={`os-win-topbar relative z-10 h-[52px] px-6 flex items-center justify-between os-hairline-b shrink-0 select-none ${
+          className={`os-win-topbar relative z-10 h-[52px] px-7 flex items-center justify-between border-b border-black/[0.07] shrink-0 select-none ${
             chrome?.isMaximized || chrome?.isPhone ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
           }`}
         >
@@ -2202,7 +2196,7 @@ export function RemindersApp() {
           </p>
           <h2
             className="text-[28px] font-bold tracking-tight leading-tight mb-5"
-            style={{ color: viewMode === 'all' ? '#48484a' : 'var(--win-fg)' }}
+            style={{ color: viewMode === 'all' ? '#525257' : 'var(--win-fg)' }}
           >
             {pageHeading}
           </h2>
