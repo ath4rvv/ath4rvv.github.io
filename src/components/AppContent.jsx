@@ -1675,7 +1675,7 @@ export function MusicApp() {
   }
 
   return (
-    <div className="flex h-full overflow-hidden">
+    <div className="flex h-full w-full min-w-0 overflow-hidden">
       {!chrome?.isPhone && (
         <aside className="os-finder-sidebar os-hairline-r w-[210px] shrink-0 flex flex-col select-none">
           <div
@@ -1761,7 +1761,7 @@ export function MusicApp() {
       )}
 
       <div
-        className="flex-1 flex flex-col min-w-0"
+        className="flex-1 w-full flex flex-col min-w-0"
         style={{ background: 'var(--win-bg)', color: 'var(--win-fg)' }}
       >
         <div
@@ -1801,7 +1801,7 @@ export function MusicApp() {
           )}
         </div>
 
-        <div className="flex-1 overflow-auto p-6 os-scroll">
+        <div className="flex-1 w-full min-w-0 overflow-auto px-4 py-5 sm:p-6 os-scroll">
           {/* Sleek mobile segmented bar: Albums | Artists | Search */}
           {chrome?.isPhone && !selectedAlbum && (
             <div className="mb-5 space-y-2.5">
@@ -1846,8 +1846,8 @@ export function MusicApp() {
           )}
 
           {selectedAlbum ? (
-            <div className="space-y-6 max-w-[660px]">
-              <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-end">
+            <div className="space-y-5 sm:space-y-6 w-full min-w-0 max-w-full sm:max-w-[660px]">
+              <div className="flex flex-col sm:flex-row gap-5 sm:gap-6 items-start sm:items-end w-full min-w-0">
                 <AlbumCoverArt
                   album={selectedAlbum}
                   className="w-[196px] h-[196px] rounded-[10px] shrink-0 shadow-[0_12px_28px_rgba(0,0,0,0.16),0_0_0_0.5px_rgba(0,0,0,0.06)]"
@@ -1887,7 +1887,7 @@ export function MusicApp() {
               {/* Seamless Apple Music Embedded Player (always light theme on white Music canvas) */}
               <div
                 ref={embedRef}
-                className="relative w-full max-w-[660px] rounded-[12px] overflow-hidden"
+                className="relative w-full min-w-0 max-w-full sm:max-w-[660px] rounded-[12px] overflow-hidden"
                 style={{ height: selectedAlbum.embedHeight, background: 'transparent' }}
               >
                 {iframeLoadedId !== selectedAlbum.id && (
@@ -1903,15 +1903,17 @@ export function MusicApp() {
                   key={selectedAlbum.id}
                   src={`${selectedAlbum.embedUrl}?theme=light`}
                   title={selectedAlbum.title}
+                  width="100%"
                   height={selectedAlbum.embedHeight}
                   loading="lazy"
                   onLoad={() => setIframeLoadedId(selectedAlbum.id)}
                   allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
                   sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
-                  className="relative z-10 w-full border-0"
+                  className="relative z-10 block w-full h-full min-w-0 max-w-full border-0"
                   style={{
+                    display: 'block',
                     width: '100%',
-                    maxWidth: '660px',
+                    maxWidth: '100%',
                     height: `${selectedAlbum.embedHeight}px`,
                     overflow: 'hidden',
                     borderRadius: '12px',
@@ -2003,10 +2005,7 @@ export function MusicApp() {
                   No albums match your search.
                 </div>
               ) : (
-              <div
-                className="grid gap-x-5 gap-y-6"
-                style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 168px))' }}
-              >
+              <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(150px,168px))] gap-x-4 sm:gap-x-5 gap-y-5 sm:gap-y-6">
                 {filteredAlbums.map((album) => (
                   <button
                     key={album.id}
