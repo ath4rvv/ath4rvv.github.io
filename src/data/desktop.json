@@ -1,0 +1,28 @@
+{
+  "wallpapers": [
+    {
+      "id": "day",
+      "label": "Day Terrace",
+      "src": "/wallpapers/day.jpg",
+      "fallbackGradient": "linear-gradient(180deg, #ef6c57 0%, #f59e56 40%, #2e5996 100%)",
+      "position": "42% 50%"
+    },
+    {
+      "id": "night",
+      "label": "Night Aurora",
+      "src": "/wallpapers/night.jpg",
+      "fallbackGradient": "linear-gradient(180deg, #0b1026 0%, #25285f 60%, #131c3d 100%)",
+      "position": "50% 50%"
+    }
+  ],
+  "desktopIcons": [
+    { "id": "socials", "label": "Socials", "iconType": "folder", "target": "safari" },
+    { "id": "about-txt", "label": "About.txt", "iconType": "text", "target": "notes" },
+    { "id": "skills", "label": "Skills", "iconType": "folder", "target": "terminal" }
+  ],
+  "finderResumeToast": "resume coming soon. still farming experience.",
+  "easterEggs": {
+    "maxVolumeToast": "100% volume. still silent. pure vibes.",
+    "bioSecretToast": "Bro really clicked my name 5 times. Respect."
+  }
+}

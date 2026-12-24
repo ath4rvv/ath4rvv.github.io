@@ -1,0 +1,122 @@
+{
+  "lede": "on heavy rotation. no skips.",
+  "albums": [
+    {
+      "id": "aashiqui-2",
+      "title": "Aashiqui 2",
+      "artist": "Mithoon",
+      "year": "2013",
+      "type": "Album",
+      "genre": "Bollywood",
+      "note": "late-night drive material.",
+      "cover": "/covers/aashiqui-2.jpg",
+      "gradient": "from-zinc-700 via-zinc-800 to-neutral-950",
+      "embedHeight": 450,
+      "embedUrl": "https://embed.music.apple.com/in/album/aashiqui-2-original-motion-picture-soundtrack/1073359412"
+    },
+    {
+      "id": "1920-evil-returns",
+      "title": "1920 Evil Returns",
+      "artist": "Chirantan Bhatt",
+      "year": "2012",
+      "type": "Album",
+      "genre": "Bollywood",
+      "note": "old melancholy, still undefeated.",
+      "cover": "/covers/1920-evil-returns.jpg",
+      "gradient": "from-slate-800 via-stone-800 to-neutral-950",
+      "embedHeight": 450,
+      "embedUrl": "https://embed.music.apple.com/in/album/1920-evil-returns-original-motion-picture-soundtrack/1116827254"
+    },
+    {
+      "id": "sanam-re",
+      "title": "Sanam Re",
+      "artist": "Mithoon",
+      "year": "2016",
+      "type": "Album",
+      "genre": "Bollywood",
+      "note": "winter nostalgia in album form.",
+      "cover": "/covers/sanam-re.jpg",
+      "gradient": "from-rose-400 via-pink-500 to-indigo-600",
+      "embedHeight": 450,
+      "embedUrl": "https://embed.music.apple.com/in/album/sanam-re-original-motion-picture-soundtrack/1110891545"
+    },
+    {
+      "id": "saiyaara",
+      "title": "Saiyaara",
+      "artist": "Various Artists",
+      "year": "2025",
+      "type": "Album",
+      "genre": "Bollywood",
+      "note": "had this on loop. no regrets.",
+      "cover": "/covers/saiyaara.jpg",
+      "gradient": "from-amber-500 via-orange-600 to-rose-700",
+      "embedHeight": 450,
+      "embedUrl": "https://embed.music.apple.com/in/album/saiyaara-original-motion-picture-soundtrack/1824400207"
+    },
+    {
+      "id": "humsafar",
+      "title": "Humsafar (From \"Saiyaara\")",
+      "artist": "Sachet-Parampara",
+      "year": "2025",
+      "type": "Single",
+      "genre": "Bollywood",
+      "note": "for winding down.",
+      "cover": "/covers/humsafar.jpg",
+      "gradient": "from-sky-500 via-blue-600 to-indigo-700",
+      "embedHeight": 450,
+      "embedUrl": "https://embed.music.apple.com/in/album/humsafar-from-saiyaara-single/1822015143"
+    },
+    {
+      "id": "mann-mera",
+      "title": "Mann Mera (Original Version)",
+      "artist": "Gajendra Verma",
+      "year": "2025",
+      "type": "Single",
+      "genre": "Indian Pop",
+      "note": "comfort song, any hour.",
+      "cover": "/covers/mann-mera.jpg",
+      "gradient": "from-amber-400 via-orange-500 to-rose-500",
+      "embedHeight": 450,
+      "embedUrl": "https://embed.music.apple.com/in/album/mann-mera-original-version-single/1812032568"
+    },
+    {
+      "id": "paaro",
+      "title": "Paaro",
+      "artist": "Aditya Rikhari",
+      "year": "2024",
+      "type": "Single",
+      "genre": "Indian Pop",
+      "note": "soft indie, open tabs.",
+      "cover": "/covers/paaro.jpg",
+      "gradient": "from-emerald-500 via-teal-600 to-cyan-700",
+      "embedHeight": 450,
+      "embedUrl": "https://embed.music.apple.com/in/album/paaro-single/1736697608"
+    },
+    {
+      "id": "i-love-you",
+      "title": "I Love You",
+      "artist": "Akull",
+      "year": "2019",
+      "type": "Single",
+      "genre": "Indian Pop",
+      "note": "instant mood lift.",
+      "cover": "/covers/i-love-you.jpg",
+      "gradient": "from-pink-500 via-rose-500 to-red-600",
+      "embedHeight": 450,
+      "embedUrl": "https://embed.music.apple.com/in/album/i-love-you-single/1473206263"
+    },
+    {
+      "id": "barbaad",
+      "title": "Barbaad (From \"Saiyaara\")",
+      "artist": "The Rish, Jubin Nautiyal",
+      "year": "2025",
+      "type": "Single",
+      "genre": "Bollywood",
+      "note": "headphones on, world muted.",
+      "cover": "/covers/barbaad.jpg",
+      "gradient": "from-indigo-600 via-violet-600 to-purple-800",
+      "embedHeight": 450,
+      "embedUrl": "https://embed.music.apple.com/in/album/barbaad-from-saiyaara-single/1819438047"
+    }
+  ]
+}

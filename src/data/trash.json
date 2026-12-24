@@ -1,0 +1,33 @@
+{
+  "emptyMessage": "some things don't delete.",
+  "items": [
+    {
+      "id": "t1",
+      "name": "old-portfolio-v0.zip",
+      "kind": "Archive",
+      "note": "we don't talk about this one.",
+      "iconType": "folder"
+    },
+    {
+      "id": "t2",
+      "name": "sleep-schedule.json",
+      "kind": "Corrupted",
+      "note": "last seen working in 2024.",
+      "iconType": "text"
+    },
+    {
+      "id": "t3",
+      "name": "3am-startup-ideas.txt",
+      "kind": "Plain Text",
+      "note": "sounded billion-dollar at 3:14 AM.",
+      "iconType": "text"
+    },
+    {
+      "id": "t4",
+      "name": "75-percent-attendance.pdf",
+      "kind": "PDF Document",
+      "note": "never found.",
+      "iconType": "pdf"
+    }
+  ]
+}

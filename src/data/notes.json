@@ -1,0 +1,59 @@
+{
+  "lede": "brain, but searchable.",
+  "folders": [
+    {
+      "id": "essays",
+      "label": "Brain Dump",
+      "notes": [
+        {
+          "id": "hello-world",
+          "title": "Hello, world",
+          "date": "Oct 1, 2026",
+          "pinned": true,
+          "subtitle": "Documenting the build.",
+          "body": "Hey, I’m Atharv — Atharvraj Singh on paper, Atharv everywhere else. Documenting the build. This page is for notes on front-end interfaces, the mechanics of my tools, my coding logic, and occasional thoughts on design.\n\nI don’t write for the algorithm. Just short case studies and project breakdowns whenever a build actually works.\n\nIf a logic flaw catches your eye or something clicks, my DMs are open."
+        },
+        {
+          "id": "ui-craft-notes",
+          "title": "2 AM Thoughts",
+          "date": "Late",
+          "pinned": false,
+          "subtitle": "things that only make sense past midnight.",
+          "body": "one more commit.\n\nthis padding is off by 2px.\n\nthis song again? yes.\n\nsleep is in the backlog."
+        }
+      ]
+    },
+    {
+      "id": "devlog",
+      "label": "Side Quests",
+      "notes": [
+        {
+          "id": "study-lab-case-study",
+          "title": "building a study tracker that doesn’t actually suck",
+          "date": "Oct 14, 2026",
+          "pinned": true,
+          "subtitle": "a zero-framework jee command centre built in vanilla js.",
+          "linkLabel": "View project on GitHub",
+          "linkUrl": "https://github.com/ath4rvv/jee-study-lab",
+          "body": "i kept running into the same problem while thinking about jee preparation: what do you actually use to track it?\n\nit’s always the same cycle. you download a generic to-do app, put in “physics revision”, and feel productive. but a to-do list doesn’t know what a syllabus is. it doesn’t know that the lecture you just finished should move your chapter progress.\n\nso then you move to notion. everyone moves to notion. you watch a 40-minute youtube video by a guy in a hoodie, download a complex template, and spend three days tweaking databases instead of actually studying. notion is a great tool, but for jee, the complexity gets in the way of the execution.\n\nand standalone focus timers? they just count down from 25 minutes. they don’t care if you actually mastered rotational motion.\n\nnone of these tools are bad. they just optimize for the wrong things. i didn’t want a tool to configure my study plan. i wanted a command centre to execute it. study sessions, syllabus progress, and mock results belong in one workspace — with explicit connections wherever the underlying data supports them.\n\nso i stopped looking for the perfect app and just built it.\n\nno frameworks. no react. no bloated build pipelines. just pure html, css, and vanilla javascript doing exactly what i need it to do, locally in my browser.\n\nthis is how study lab works under the hood.\n\n## 01 — the command centre\nstudy lab is a single-page, dark-themed workspace built specifically for the jee grind. it doesn’t just put four dashboards next to each other; it wires them together.\n\nit unifies four core systems:\n- planning: daily tasks, weekly schedules, and target management.\n- focus: flow, pomodoro, and custom timers with session history.\n- academic tracking: chapter-level status, lecture counts, and dpps.\n- performance analysis: mock-test records and score trajectories.\n\nhere’s the kicker: a completed lecture automatically updates your chapter progress. a focus session feeds directly into your consistency analytics. a scheduled mock test dynamically drops into your weekly planner. the entire application is designed around these relationships.\n\n## 02 — going zero-framework\nthe whole project is built on plain html, css, and vanilla javascript.\n\nwhy? because i wanted absolute control over the runtime architecture, state management, and persistence.\n\nthe ui relies entirely on native css3. the main interface runs on css custom properties (`--s1`, `--s2`, `--line`, `--ink`, `--mut`, `--dim`, `--acc`, `--acc2`, `--ar`) that define a clean dark-mode aesthetic. changing a single token updates the interface. layouts primarily use css grid and flexbox.\n\nfor style isolation, i used the shadow dom. the main interface template is cloned into an open shadow root, meaning component-specific css doesn’t leak into the global stylesheet. it gives you the encapsulation of a framework without actually paying the framework tax. animations? just native css transitions and `requestAnimationFrame`. no heavy ui libraries needed.\n\n## 03 — the “backend” (or lack thereof)\nthe most deliberate architectural decision in study lab is what it doesn’t use. there is no application backend, no remote database, and no auth service.\n\nall study records remain in browser `localStorage`, serialized as json. the only external requests are things like google fonts and any avatar or banner urls the user supplies. to prevent the app from choking on one massive object, storage is modularized:\n- `pf-tasks` — planner tasks and state\n- `pf-flow` — focus timer state\n- `pf-sess` — recorded focus sessions\n- `pf-syl` — syllabus progress\n- `pf-mocks` — mock-test records\n\nbecause study data lives in browser storage, i built versioned json export/import for recovery and migration. the user still needs to export a backup before clearing site data or losing access to the browser profile. it even handles edge cases—like if you export data while a timer is running, the app intentionally captures the elapsed time and pauses the state in the backup payload. this prevents the absolute nightmare of restoring an old, perpetually active timestamp.\n\n## 04 — making the pieces talk\nthe true engineering value of study lab lies in its explicit synchronization hooks. this is how things actually communicate under the hood:\n\n### timestamps > blind counters\na naive timer just does `remaining--` every second. this breaks the moment your browser throttles an inactive tab. my timer calculates elapsed time strictly via timestamps (`Date.now() - startTime`).\n\nwhen a session finishes, `fLog()` generates a record. analytics are derived, not incremented. instead of keeping a manual “streak counter” that can easily fall out of sync, the `slices()` function breaks down session history into intervals. the `studyStreak()` function dynamically calculates streaks straight from the source of truth (`pf-sess`).\n\n### syllabus sync hooks\ntasks and syllabus chapters are wired together via the `SYAPI.sync()` hook. when you mark a task like “rotational motion lec 01” as complete, `tSave()` hits the sync hook. the module checks the task’s previous state. if it just changed to complete, it natively increments that specific chapter’s lecture counter. it also logs the work type so you can’t infinitely loop and double-count progress by saving the same task twice.\n\n### drawing charts without chart.js\ni didn’t want to load a charting library just to draw a line. the performance trajectory chart calculates coordinates, scales, and grid lines purely in javascript, spitting out raw svg paths directly to the dom. it leverages `ResizeObserver` to redraw dynamically when the container shifts.\n\nfor those shareable 1080x1920 daily progress cards? the app aggregates your focus, task, and profile data and paints it directly using the native canvas api. it exports a clean png locally without hitting any external image-generation api.\n\n## why build this way?\nstudy lab is an exercise in building a connected, stateful frontend using only what the browser provides.\n\nthe trade-off of a zero-framework build is that persistence, rendering, and cross-feature consistency must be managed explicitly by you. but it places the engineering responsibility exactly where it belongs: understanding how your data mutates, where it lives, and how disparate systems depend on it.\n\nit’s not just a to-do app with a timer taped to it. it’s an execution engine."
+        },
+        {
+          "id": "rules-i-build-by",
+          "title": "Rules I Build By",
+          "date": "Pinned",
+          "pinned": false,
+          "subtitle": "short list. hard to follow.",
+          "body": "clean over loud.\nfast over fancy.\nzero bloat.\ndark mode first.\n\nif a button needs an explanation, the layout failed."
+        },
+        {
+          "id": "current-setup",
+          "title": "Current Setup",
+          "date": "2026",
+          "pinned": false,
+          "subtitle": "what this runs on.",
+          "body": "stack: React 19, Vite, Tailwind CSS, Framer Motion.\neditor: VS Code + way too many open tabs.\ntraining: 4-day upper / lower split.\nfuel: White Monster + creatine."
+        }
+      ]
+    }
+  ]
+}

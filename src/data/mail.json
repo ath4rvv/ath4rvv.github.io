@@ -1,0 +1,8 @@
+{
+  "topics": ["Build something", "UI / Design", "Music recs", "Just saying hi"],
+  "defaultSubjectSuffix": "Hey athrvv",
+  "bodyPlaceholder": "spill. what are we building?",
+  "footerHeadline": "Cool ideas, clean interfaces, or solid music recs.\nSame inbox. I reply to everything.",
+  "footerNote": "Goes straight to my inbox.",
+  "sentMessage": "Opening your mail client — or copy hello@atharv.dev directly."
+}

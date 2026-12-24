@@ -1,0 +1,34 @@
+{
+  "lede": "where i ship, yap, and lurk.",
+  "urlLabel": "atharv.dev",
+  "bookmarks": [
+    {
+      "id": "github",
+      "name": "GitHub",
+      "subtitle": "github.com/ath4rvv",
+      "description": "code, experiments, and things that almost worked.",
+      "url": "https://github.com/ath4rvv"
+    },
+    {
+      "id": "linkedin",
+      "name": "LinkedIn",
+      "subtitle": "linkedin.com/in/atharvrajsingh",
+      "description": "me, but professional.",
+      "url": "https://www.linkedin.com/in/atharvrajsingh/"
+    },
+    {
+      "id": "x",
+      "name": "X",
+      "subtitle": "x.com/ath4rv_s",
+      "description": "short thoughts, mostly about building.",
+      "url": "https://x.com/ath4rv_s"
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "subtitle": "@_athrvv.s",
+      "description": "life outside the code editor.",
+      "url": "https://www.instagram.com/_athrvv.s/"
+    }
+  ]
+}

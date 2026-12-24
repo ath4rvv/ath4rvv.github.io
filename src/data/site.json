@@ -1,0 +1,50 @@
+{
+  "brand": "athrvv",
+  "menuBrand": "athrvv",
+  "fullName": "athrvv",
+  "leadName": "athrvv.",
+  "tagline": "i build websites that don't yell at you.",
+  "bio": "student + frontend dev in Delhi. i make clean UIs, tiny tools, and a whole fake desktop because normal portfolios are boring.",
+  "city": "Delhi",
+  "locationFooter": "Delhi, for now",
+  "timezone": "Asia/Kolkata",
+  "timezoneLabel": "IST",
+  "domain": "atharv.dev",
+  "domainUrl": "https://atharv.dev",
+  "statusLabel": "Delhi · IST",
+  "statusDetail": "shipping, lifting, overthinking padding",
+  "workWithMeLabel": "let's build",
+  "email": "hello@atharv.dev",
+  "wifiName": "athrvv-5G",
+  "batteryNote": "powered by brain and creatine",
+  "soundNote": "no sound. this slider is just for vibes.",
+  "githubRepo": "https://github.com/ath4rvv",
+  "cloneCommand": "git clone https://github.com/ath4rvv/atharv-os.git",
+  "copyright": "© 2026 athrvv",
+  "socials": [
+    {
+      "id": "github",
+      "label": "GitHub",
+      "handle": "github.com/ath4rvv",
+      "url": "https://github.com/ath4rvv"
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "handle": "linkedin.com/in/atharvrajsingh",
+      "url": "https://www.linkedin.com/in/atharvrajsingh/"
+    },
+    {
+      "id": "x",
+      "label": "X",
+      "handle": "x.com/ath4rv_s",
+      "url": "https://x.com/ath4rv_s"
+    },
+    {
+      "id": "instagram",
+      "label": "Instagram",
+      "handle": "@_athrvv.s",
+      "url": "https://www.instagram.com/_athrvv.s/"
+    }
+  ]
+}

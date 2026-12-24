@@ -1,0 +1,76 @@
+{
+  "windowTitle": "athrvv · claudemaxing · zsh · 80×24",
+  "user": "athrvv",
+  "host": "athrvv",
+  "skillsPath": "~/.claude/skills/athrvv",
+  "osLabel": "athrvv v1.0 (macOS-inspired)",
+  "hostLabel": "React 19 + Vite 8",
+  "shellLabel": "zsh 5.9 (simulated)",
+  "introComments": [
+    "# things i know. click one to inspect.",
+    "# try \"help\", \"socials\", \"monster\", \"aura\" or \"touchgrass\".",
+    "# double-click Skills on the desktop to come back."
+  ],
+  "aboutTxt": "About.txt — athrvv\n--------------------------------------\nRole     : student + frontend dev\nLocation : Delhi, India\nGitHub   : https://github.com/ath4rvv\nLinkedIn : https://www.linkedin.com/in/atharvrajsingh/\nX        : https://x.com/ath4rv_s\nIG       : https://www.instagram.com/_athrvv.s/\nSplit    : 4-day Upper / Lower\nFocus    : clean UIs, tiny tools, dark mode",
+  "skills": [
+    {
+      "id": "react-ui-systems",
+      "name": "react-ui-systems",
+      "desc": "Building crisp React 19 interfaces, design tokens, and tactile motion with Framer Motion & Tailwind CSS.",
+      "stack": "React 19 · Tailwind · Framer Motion",
+      "url": "https://github.com/ath4rvv"
+    },
+    {
+      "id": "javascript-core",
+      "name": "javascript-core",
+      "desc": "Modern ES2025, TypeScript patterns, client-side state modeling, and clean asynchronous workflows.",
+      "stack": "ES2025 · TypeScript · Async UI",
+      "url": "https://github.com/ath4rvv"
+    },
+    {
+      "id": "design-engineering",
+      "name": "design-engineering",
+      "desc": "Pixel-level frosted glass surfaces, 0.5px hairlines, responsive container queries, and accessibility.",
+      "stack": "Glassmorphism · Tokens · A11y",
+      "url": "https://github.com/ath4rvv"
+    },
+    {
+      "id": "frontend-tooling",
+      "name": "frontend-tooling",
+      "desc": "Keyboard-first interfaces, command palettes, Markdown readers, and minimal productivity workflows.",
+      "stack": "Shortcuts · UX · State Craft",
+      "url": "https://github.com/ath4rvv"
+    },
+    {
+      "id": "web-performance",
+      "name": "web-performance",
+      "desc": "Lightweight Vite builds, smooth 60fps transform animations, and lazy-loaded media assets.",
+      "stack": "Vite 8 · GPU Motion · Bundling",
+      "url": "https://github.com/ath4rvv"
+    },
+    {
+      "id": "shipping-fast",
+      "name": "shipping-fast",
+      "desc": "Going from rough idea to working interactive prototype cleanly, iterating directly in code.",
+      "stack": "Prototyping · Git · CLI",
+      "url": "https://github.com/ath4rvv"
+    }
+  ],
+  "footerCaption": "Not a terminal person? Same thing, one button.",
+  "easterEggs": {
+    "monsterText": "Cracked open a cold White Monster. Locking in.",
+    "touchgrassText": "Error 404: Grass not found. Try again after this commit.",
+    "auraText": "+10,000 aura for actually opening the terminal.",
+    "hireText": "Good choice. Opening Mail...",
+    "rmRfText": "nice try. some things don't delete.",
+    "matrixText": "01001000 01100101 01111001 00100000 01000001\n10110100 01110100 01101000 01100001 01110010\n01110110 00100000 01001111 01010011 00100001\n[wake up, builder... ship something calm]",
+    "secretHints": [
+      "Hidden OS secrets:",
+      "  1. Click the \"athrvv\" wordmark on the Bio Card 5× fast",
+      "  2. Hold Shift while clicking yellow minimize or green zoom",
+      "  3. Drag Control Centre Sound slider all the way to 100%",
+      "  4. Hit Empty inside Trash",
+      "  5. Try \"monster\", \"aura\", \"touchgrass\", \"sudo hire athrvv\", or \"sudo rm -rf /\" here"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "aboutSpecs": [
+    { "id": "processor", "label": "Processor", "value": "White Monster + Creatine" },
+    { "id": "memory", "label": "Memory", "value": "Brain" },
+    { "id": "graphics", "label": "Graphics", "value": "dark mode at 60fps" },
+    { "id": "startup-disk", "label": "Startup disk", "value": "Delhi" },
+    { "id": "serial-number", "label": "Serial number", "value": "Nothing for now." },
+    { "id": "version", "label": "Version", "value": "v1.0" }
+  ],
+  "appAbout": {
+    "finder": { "name": "Finder", "subtitle": "files, somewhat organised." },
+    "safari": { "name": "Safari", "subtitle": "where to find me." },
+    "terminal": { "name": "Terminal", "subtitle": "for the nosy ones." },
+    "notes": { "name": "Notes", "subtitle": "brain, but searchable." },
+    "music": { "name": "Music", "subtitle": "on repeat." },
+    "reminders": { "name": "Reminders", "subtitle": "locking in." },
+    "mail": { "name": "Mail", "subtitle": "say hi. i don't bite." },
+    "trash": { "name": "Trash", "subtitle": "we don't talk about these." },
+    "settings": { "name": "System Settings", "subtitle": "make it yours." }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "gymSplit": {
+    "title": "4-Day Upper / Lower Split",
+    "shortLabel": "4-Day Split",
+    "days": [
+      { "id": "upper-a", "day": "Upper A", "focus": "Bench · Rows · OHP" },
+      { "id": "lower-a", "day": "Lower A", "focus": "Squat · RDL · Calves" },
+      { "id": "upper-b", "day": "Upper B", "focus": "Incline · Pull-ups" },
+      { "id": "lower-b", "day": "Lower B", "focus": "Deadlift · Core" }
+    ]
+  },
+  "notifications": [
+    {
+      "id": "n1",
+      "app": "Safari",
+      "icon": "safari",
+      "title": "Find me online",
+      "body": "GitHub, LinkedIn, X and Instagram are in Safari.",
+      "time": "now"
+    },
+    {
+      "id": "n2",
+      "app": "Reminders",
+      "icon": "reminders",
+      "title": "Lock-In List",
+      "body": "today's tasks are waiting in Reminders.",
+      "time": "12m"
+    },
+    {
+      "id": "n3",
+      "app": "Terminal",
+      "icon": "terminal",
+      "title": "psst. terminal has secrets",
+      "body": "try \"monster\", \"aura\" or \"touchgrass\".",
+      "time": "1h"
+    },
+    {
+      "id": "n4",
+      "app": "Mail",
+      "icon": "mail",
+      "title": "got an idea?",
+      "body": "hit \"let's build\".",
+      "time": "2h"
+    }
+  ],
+  "nowReading": {
+    "title": "Side Quest",
+    "book": "Lock-In Arc",
+    "author": "athrvv",
+    "progress": 68
+  }
+}

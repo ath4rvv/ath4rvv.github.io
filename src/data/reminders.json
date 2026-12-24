@@ -1,0 +1,83 @@
+{
+  "windowTitle": "Routines",
+  "intro": "lift, ship, repeat.",
+  "lists": [
+    {
+      "id": "upper-a",
+      "title": "Upper A",
+      "subtitle": "Strength-focused push & pull session.",
+      "note": "Rest 2–3 min on compounds · Day 1",
+      "category": "Gym",
+      "today": true,
+      "color": "#007aff",
+      "items": [
+        { "id": "ua-1", "text": "Barbell Bench Press — 3 × 6–8", "done": false },
+        { "id": "ua-2", "text": "Bent-Over Row — 3 × 8–10", "done": false },
+        { "id": "ua-3", "text": "Overhead Press — 3 × 8", "done": false },
+        { "id": "ua-4", "text": "Cable Fly & Face Pulls — 2 × 12–15", "done": false },
+        { "id": "ua-5", "text": "Bicep Curls + Tricep Pushdown", "done": false }
+      ]
+    },
+    {
+      "id": "lower-a",
+      "title": "Lower A",
+      "subtitle": "Quad-biased squat & hinge foundation.",
+      "note": "Control the eccentric · Day 2",
+      "category": "Gym",
+      "today": false,
+      "color": "#ff9500",
+      "items": [
+        { "id": "la-1", "text": "Back Squat — 3 × 5–8", "done": false },
+        { "id": "la-2", "text": "Romanian Deadlift — 3 × 8–10", "done": false },
+        { "id": "la-3", "text": "Leg Press — 3 × 10–12", "done": false },
+        { "id": "la-4", "text": "Standing Calf Raises — 3 × 12–15", "done": false }
+      ]
+    },
+    {
+      "id": "upper-b",
+      "title": "Upper B",
+      "subtitle": "Hypertrophy angles, width & upper back.",
+      "note": "Keep reps crisp · Day 4",
+      "category": "Gym",
+      "today": false,
+      "color": "#5856d6",
+      "items": [
+        { "id": "ub-1", "text": "Incline DB Press — 3 × 8–10", "done": false },
+        { "id": "ub-2", "text": "Weighted / Assisted Pull-Ups — 3 × 8", "done": false },
+        { "id": "ub-3", "text": "Lateral Raises — 4 × 12–15", "done": false },
+        { "id": "ub-4", "text": "Seated Cable Row — 3 × 10", "done": false }
+      ]
+    },
+    {
+      "id": "lower-b",
+      "title": "Lower B",
+      "subtitle": "Posterior chain power & unilateral balance.",
+      "note": "Brace hard on hinges · Day 5",
+      "category": "Gym",
+      "today": false,
+      "color": "#ff3b30",
+      "items": [
+        { "id": "lb-1", "text": "Deadlift / Trap Bar Hinge — 3 × 5", "done": false },
+        { "id": "lb-2", "text": "Bulgarian Split Squats — 3 × 8 / leg", "done": false },
+        { "id": "lb-3", "text": "Hamstring Curl — 3 × 10–12", "done": false },
+        { "id": "lb-4", "text": "Hanging Knee Raises — 3 × 12", "done": false }
+      ]
+    },
+    {
+      "id": "lock-in",
+      "title": "Lock-In List",
+      "subtitle": "non-negotiables.",
+      "note": "daily",
+      "category": "Daily",
+      "today": true,
+      "color": "#34c759",
+      "items": [
+        { "id": "li-1", "text": "Hit protein + creatine", "done": false },
+        { "id": "li-2", "text": "15 min stretch", "done": false },
+        { "id": "li-3", "text": "Ship 1 real commit", "done": false },
+        { "id": "li-4", "text": "No reels past 1 AM", "done": false },
+        { "id": "li-5", "text": "Drink actual water (not just Monster)", "done": false }
+      ]
+    }
+  ]
+}
