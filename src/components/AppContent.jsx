@@ -33,6 +33,7 @@ import {
   Star,
 } from 'lucide-react'
 import { useWindowChrome } from './MacWindow'
+import BrandWordmark from './BrandWordmark'
 import {
   FinderIcon,
   SafariIcon,
@@ -2639,55 +2640,42 @@ export function AboutApp({ onOpenApp }) {
   const chrome = useWindowChrome()
 
   return (
-    <div className="relative h-full flex flex-col items-center justify-between px-6 pt-10 pb-5 text-center">
+    <div className="relative h-full flex flex-col items-center px-7 pt-3 pb-5 text-center">
       {chrome?.trafficLights && (
         <div
           onPointerDown={chrome.onDragStart}
-          className="absolute top-0 inset-x-0 h-[38px] px-4 flex items-center cursor-grab active:cursor-grabbing"
+          className="self-stretch -mx-3 h-[26px] flex items-center shrink-0 cursor-grab active:cursor-grabbing"
         >
           {chrome.trafficLights}
         </div>
       )}
 
-      <div className="flex flex-col items-center">
+      <div className="flex flex-col items-center mt-1">
         <div
           aria-label={SITE_PROFILE.brand}
-          className="mb-brand-btn relative font-wordmark text-[30px] leading-none inline-flex items-center justify-center cursor-default select-none"
+          className="font-wordmark text-[42px] sm:text-[44px] font-black tracking-[-0.04em] leading-none text-white cursor-default"
         >
-          <span className="invisible pointer-events-none" aria-hidden="true">
-            {SITE_PROFILE.brand}
-          </span>
-          <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            {SITE_PROFILE.brand.split('').map((ch, idx) => (
-              <span
-                key={idx}
-                style={{ animationDelay: `${idx * 65}ms` }}
-                className="mb-brand-letter"
-              >
-                {ch}
-              </span>
-            ))}
-          </span>
+          <BrandWordmark text={SITE_PROFILE.brand} />
         </div>
-        <div className="text-[14px] font-bold mt-2.5 tracking-tight">
+        <div className="mt-2.5 text-[15px] font-bold text-white/95 leading-tight tracking-tight">
           {SITE_PROFILE.fullName}
         </div>
-        <div className="font-editorial text-[19px] leading-tight opacity-80 mt-0.5">
+        <div className="font-editorial mt-1 text-[17.5px] italic leading-[1.3] text-white/88">
           {SITE_PROFILE.tagline}
         </div>
-        <div className="text-[11.5px] opacity-55 mt-1">
+        <div className="mt-1 text-[12px] text-white/42">
           {SITE_PROFILE.locationFooter}
         </div>
       </div>
 
-      <table className="w-full max-w-[268px] my-3 text-[11.5px] leading-[1.45] border-separate border-spacing-y-[4px]">
+      <table className="mt-5 mx-auto text-[12.5px] leading-[1.4] border-separate border-spacing-x-[12px] border-spacing-y-[5px]">
         <tbody>
           {ABOUT_SPECS.map((spec) => (
             <tr key={spec.id ?? spec.label}>
-              <td className="pr-2.5 text-right font-medium opacity-55 whitespace-nowrap align-top">
+              <td className="text-right font-normal text-white/42 whitespace-nowrap align-top">
                 {spec.label}
               </td>
-              <td className="text-left font-medium align-top">
+              <td className="text-left font-medium text-white/90 align-top">
                 {spec.value}
               </td>
             </tr>
@@ -2695,17 +2683,16 @@ export function AboutApp({ onOpenApp }) {
         </tbody>
       </table>
 
-      <div className="flex flex-col items-center gap-2.5">
-        <button
-          type="button"
-          onClick={() => onOpenApp('mail')}
-          className="px-4 py-1 rounded-full text-[12px] font-medium bg-white/[0.12] hover:bg-white/[0.18] text-white shadow-[inset_0_0_0_0.5px_rgba(255,255,255,0.14)] transition-colors cursor-pointer"
-        >
-          More Info…
-        </button>
-        <div className="text-[10.5px] text-white/45">
-          {ABOUT_COPYRIGHT}.
-        </div>
+      <button
+        type="button"
+        onClick={() => onOpenApp('mail')}
+        className="mt-5 px-4 py-[5px] rounded-[7px] bg-white/[0.11] hover:bg-white/[0.17] active:bg-white/[0.08] text-[12.5px] font-medium text-white/92 border border-white/[0.06] transition-colors cursor-pointer"
+      >
+        More Info…
+      </button>
+
+      <div className="mt-7 text-[11px] leading-[1.45] text-white/35">
+        {ABOUT_COPYRIGHT}.
       </div>
     </div>
   )

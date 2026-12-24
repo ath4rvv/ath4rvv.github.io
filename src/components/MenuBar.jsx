@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import BrandWordmark from './BrandWordmark'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Wifi, Search, Dumbbell } from 'lucide-react'
 import ControlCenter from './ControlCenter'
@@ -63,6 +64,7 @@ export default function MenuBar({
   const [now, setNow] = useState(() => new Date())
   const [helpQuery, setHelpQuery] = useState('')
   const [copiedNotice, setCopiedNotice] = useState(false)
+  const [brandHoverKey, setBrandHoverKey] = useState(0)
   const barRef = useRef(null)
 
   const openMenu =
@@ -239,26 +241,14 @@ export default function MenuBar({
           <button
             type="button"
             onClick={() => onSetOverlay?.(openMenu === 'brand' ? null : 'brand')}
+            onMouseEnter={() => setBrandHoverKey((k) => k + 1)}
+            onMouseLeave={() => setBrandHoverKey(0)}
             aria-label={SITE_PROFILE.menuBrand}
-            className={`mb-brand-btn relative h-[20px] px-2 rounded font-wordmark text-[14.5px] leading-none tracking-[-0.025em] inline-flex items-center justify-center transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`h-[20px] px-2 rounded font-wordmark text-[14.5px] leading-none tracking-[-0.025em] inline-flex items-center justify-center transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               openMenu === 'brand' ? 'bg-white/22' : 'hover:bg-white/16'
             }`}
           >
-            {/* Invisible spacer locks exact button width so neighboring menu items never shift */}
-            <span className="invisible pointer-events-none select-none" aria-hidden="true">
-              {SITE_PROFILE.menuBrand}
-            </span>
-            <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              {SITE_PROFILE.menuBrand.split('').map((ch, idx) => (
-                <span
-                  key={idx}
-                  style={{ animationDelay: `${idx * 65}ms` }}
-                  className="mb-brand-letter"
-                >
-                  {ch}
-                </span>
-              ))}
-            </span>
+            <BrandWordmark text={SITE_PROFILE.menuBrand} hoverKey={brandHoverKey} />
           </button>
 
           <nav className="hidden md:flex items-center gap-0.5 relative">
