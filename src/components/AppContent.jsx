@@ -2649,7 +2649,25 @@ export function AboutApp({ onOpenApp }) {
       )}
 
       <div className="flex flex-col items-center">
-        <div className="font-wordmark text-[30px] leading-none">{SITE_PROFILE.brand}</div>
+        <div
+          aria-label={SITE_PROFILE.brand}
+          className="mb-brand-btn relative font-wordmark text-[30px] leading-none inline-flex items-center justify-center cursor-default select-none"
+        >
+          <span className="invisible pointer-events-none" aria-hidden="true">
+            {SITE_PROFILE.brand}
+          </span>
+          <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            {SITE_PROFILE.brand.split('').map((ch, idx) => (
+              <span
+                key={idx}
+                style={{ animationDelay: `${idx * 65}ms` }}
+                className="mb-brand-letter"
+              >
+                {ch}
+              </span>
+            ))}
+          </span>
+        </div>
         <div className="text-[14px] font-bold mt-2.5 tracking-tight">
           {SITE_PROFILE.fullName}
         </div>

@@ -477,6 +477,13 @@ export default function MacWindow({
       }}
       style={{
         ...desktopStyle,
+        ...(terminalChrome
+          ? {
+              backgroundColor: 'rgba(18, 18, 22, 0.78)',
+              backdropFilter: 'blur(44px) saturate(1.45)',
+              WebkitBackdropFilter: 'blur(44px) saturate(1.45)',
+            }
+          : {}),
         ...(!terminalChrome && !darkChrome && !customChrome && !glassModal
           ? { background: 'var(--win-bg)', color: 'var(--win-fg)' }
           : {}),

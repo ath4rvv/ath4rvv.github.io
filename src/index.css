@@ -276,8 +276,8 @@ body.calm *::after {
 .os-menubar {
   background: var(--wp-menu-bg, var(--menu-bg));
   color: #ffffff;
-  backdrop-filter: blur(20px) saturate(1.7);
   -webkit-backdrop-filter: blur(20px) saturate(1.7);
+  backdrop-filter: blur(20px) saturate(1.7);
   box-shadow: inset 0 -0.5px 0 rgba(255, 255, 255, 0.16);
   transition: background 0.6s ease;
 }
@@ -285,8 +285,8 @@ body.calm *::after {
 .os-bio-card {
   background: var(--wp-bio-bg, var(--bio-bg));
   color: #ffffff;
-  backdrop-filter: blur(20px) saturate(1.65);
   -webkit-backdrop-filter: blur(20px) saturate(1.65);
+  backdrop-filter: blur(20px) saturate(1.65);
   border-radius: 24px;
   box-shadow:
     0 14px 36px rgba(10, 8, 30, 0.24),
@@ -304,8 +304,8 @@ body.calm *::after {
 
 .os-dock {
   background: var(--wp-dock-bg, var(--dock-bg));
-  backdrop-filter: blur(22px) saturate(1.8);
   -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  backdrop-filter: blur(22px) saturate(1.8);
   border-radius: 20px;
   box-shadow:
     inset 0 0 0 0.5px var(--wp-dock-border, rgba(255, 255, 255, 0.45)),
@@ -320,8 +320,8 @@ body.calm *::after {
 .os-popover {
   background: var(--pop-bg);
   color: var(--pop-fg);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   border-radius: 14px;
   box-shadow:
     0 20px 50px var(--glass-shadow),
@@ -339,8 +339,8 @@ body.calm *::after {
 .os-nc-card {
   background: var(--nc-card-bg);
   color: var(--label);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   border: none;
   border-radius: 18px;
   box-shadow:
@@ -358,8 +358,8 @@ body.calm *::after {
 .os-ctx-menu {
   background: rgba(246, 246, 249, 0.9);
   color: #1d1d1f;
-  backdrop-filter: blur(20px) saturate(1.75);
   -webkit-backdrop-filter: blur(20px) saturate(1.75);
+  backdrop-filter: blur(20px) saturate(1.75);
   border-radius: 10px;
   box-shadow:
     0 14px 36px rgba(0, 0, 0, 0.22),
@@ -380,16 +380,13 @@ body.calm *::after {
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.42);
 }
 
-/* Dense native macOS dark charcoal modal surface for About Atharv & About <App> dialogs */
+/* Solid opaque matte dark charcoal modal surface for About & About <App> dialogs (zero bleed-through) */
 .os-glass-modal {
-  background: rgba(24, 24, 28, 0.94);
+  background-color: #1c1c1e;
+  opacity: 1;
   color: #f5f5f7;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(28px) saturate(1.4);
-  -webkit-backdrop-filter: blur(28px) saturate(1.4);
-  box-shadow:
-    0 26px 68px rgba(0, 0, 0, 0.56),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
 }
 
 /* Avoid stacking backdrop-filter inside windows for locked 60fps compositing */
@@ -418,8 +415,8 @@ body.calm *::after {
 .os-light-surface .os-translucent-sidebar {
   background: rgba(238, 236, 242, 0.76);
   color: #1d1d1f;
-  backdrop-filter: blur(24px) saturate(1.65);
   -webkit-backdrop-filter: blur(24px) saturate(1.65);
+  backdrop-filter: blur(24px) saturate(1.65);
 }
 
 .dark .os-light-surface .os-translucent-sidebar {
@@ -574,9 +571,9 @@ body.calm *::after {
 
 .os-term-glass,
 .win-max.os-term-glass {
-  background: rgba(20, 20, 24, 0.8);
-  backdrop-filter: blur(44px) saturate(1.45) !important;
+  background-color: rgba(18, 18, 22, 0.78);
   -webkit-backdrop-filter: blur(44px) saturate(1.45) !important;
+  backdrop-filter: blur(44px) saturate(1.45) !important;
 }
 
 .os-term-bar {
