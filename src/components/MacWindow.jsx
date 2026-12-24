@@ -236,13 +236,13 @@ export default function MacWindow({
     const dy = e.clientY - state.startY
     const vw = window.innerWidth
     const vh = window.innerHeight
-    const minTop = 26
-    const maxBottom = vh - 18
+    const minTop = 28
+    const maxTop = Math.max(minTop, vh - 90)
 
     if (state.type === 'drag') {
-      // Gentle clamping: keep at least 160px inside viewport horizontally & >= 26px vertically
+      // Keep titlebar & traffic lights reachable inside safe viewport bounds
       const nextX = Math.max(-state.startRect.w + 160, Math.min(vw - 160, state.startRect.x + dx))
-      const nextY = Math.max(minTop, Math.min(maxBottom - 40, state.startRect.y + dy))
+      const nextY = Math.max(minTop, Math.min(maxTop, state.startRect.y + dy))
       const clampedDx = nextX - state.startRect.x
       const clampedDy = nextY - state.startRect.y
       state.pendingRect = { ...state.startRect, x: nextX, y: nextY }

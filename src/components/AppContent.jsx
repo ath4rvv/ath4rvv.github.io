@@ -1280,8 +1280,12 @@ export function NotesApp({ initialNoteId, onOpenApp }) {
     )
   }, [activeFolder.notes, deferredQuery])
 
-  const activeNote =
-    activeFolder.notes.find((n) => n.id === noteId) ?? visibleNotes[0] ?? activeFolder.notes[0] ?? null
+  const activeNote = useMemo(() => {
+    if (deferredQuery.trim()) {
+      return visibleNotes.find((n) => n.id === noteId) ?? visibleNotes[0] ?? null
+    }
+    return activeFolder.notes.find((n) => n.id === noteId) ?? activeFolder.notes[0] ?? null
+  }, [activeFolder.notes, deferredQuery, noteId, visibleNotes])
 
   const handleShare = () => {
     if (!activeNote) return
@@ -1619,6 +1623,21 @@ export function MusicApp() {
     }))
   }, [])
 
+  const filteredArtistGroups = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!q) return artistGroups
+    return artistGroups.filter(
+      (g) =>
+        g.name.toLowerCase().includes(q) ||
+        g.albums.some(
+          (a) =>
+            a.title.toLowerCase().includes(q) ||
+            a.genre.toLowerCase().includes(q) ||
+            (a.note ?? '').toLowerCase().includes(q)
+        )
+    )
+  }, [artistGroups, query])
+
   const selectedArtist = useMemo(
     () => (selectedArtistName ? artistGroups.find((g) => g.name === selectedArtistName) ?? null : null),
     [artistGroups, selectedArtistName]
@@ -1913,8 +1932,13 @@ export function MusicApp() {
           ) : tab === 'artists' ? (
             <div>
               <h2 className="text-[26px] font-bold tracking-tight mb-5">Artists</h2>
+              {filteredArtistGroups.length === 0 ? (
+                <div className="py-12 text-center text-[13px] opacity-55">
+                  No artists match your search.
+                </div>
+              ) : (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-5">
-                {artistGroups.map((group) => (
+                {filteredArtistGroups.map((group) => (
                   <button
                     key={group.name}
                     type="button"
@@ -1941,6 +1965,7 @@ export function MusicApp() {
                   </button>
                 ))}
               </div>
+              )}
             </div>
           ) : (
             <div>
@@ -2486,7 +2511,7 @@ export function MailApp() {
       <textarea
         value={message}
         onChange={(e) => setMessage(e.target.value)}
-        placeholder={MAIL_CONFIG.bodyPlaceholder}
+        placeholder={MAIL_CONFIG.topicPlaceholders?.[topic] ?? MAIL_CONFIG.bodyPlaceholder}
         className={`flex-1 min-h-0 w-full resize-none bg-transparent text-[#1d1d1f] px-5 py-4 leading-[1.6] focus:outline-none placeholder:text-black/45 os-scroll ${
           serifBody ? 'font-editorial text-[19px]' : 'text-[13.5px]'
         }`}

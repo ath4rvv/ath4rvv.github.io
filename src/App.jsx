@@ -29,6 +29,16 @@ import {
   EASTER_EGG_TOASTS,
 } from './data/siteData'
 
+function clampRectToViewport(r, vw, vh) {
+  const minTop = 28
+  const maxTop = Math.max(minTop, vh - 90)
+  const w = Math.min(r.w, Math.max(320, vw))
+  const h = Math.min(r.h, Math.max(220, vh - minTop))
+  const x = Math.max(-(w - 160), Math.min(vw - 160, r.x))
+  const y = Math.max(minTop, Math.min(maxTop, r.y))
+  return { x, y, w, h }
+}
+
 function computeInitialRects(vw, vh) {
   // Keep right desktop icons (120px) and bottom Dock (86px) comfortably clear on 1200–1440px screens
   const topBar = 26
@@ -359,14 +369,7 @@ function App() {
         setRects((prev) => {
           const next = { ...prev }
           Object.keys(next).forEach((id) => {
-            const r = next[id]
-            const maxW = Math.max(320, vw - 24)
-            const maxH = Math.max(240, vh - 26 - 86)
-            const w = Math.min(r.w, maxW)
-            const h = Math.min(r.h, maxH)
-            const x = Math.max(12, Math.min(vw - w - 12, r.x))
-            const y = Math.max(34, Math.min(vh - h - 18, r.y))
-            next[id] = { x, y, w, h }
+            next[id] = clampRectToViewport(next[id], vw, vh)
           })
           return next
         })
@@ -376,9 +379,18 @@ function App() {
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
+  // Single shared clock aligned to exact minute rollover so MenuBar & Hero always match
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 30000)
-    return () => clearInterval(timer)
+    let intervalId = null
+    const msToNextMin = 60000 - (Date.now() % 60000) + 50
+    const timeoutId = setTimeout(() => {
+      setNow(new Date())
+      intervalId = setInterval(() => setNow(new Date()), 60000)
+    }, msToNextMin)
+    return () => {
+      clearTimeout(timeoutId)
+      if (intervalId) clearInterval(intervalId)
+    }
   }, [])
 
   // Track Option/Alt key for green traffic light '+' glyph swap (reset on tab blur)
@@ -427,9 +439,25 @@ function App() {
     setWallpaperMode((prev) => (prev === 'night' ? 'day' : 'night'))
   }, [])
 
+  const clampWindowById = useCallback((id) => {
+    if (typeof window === 'undefined' || window.innerWidth < 768) return
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    setRects((prev) => {
+      const r = prev[id]
+      if (!r) return prev
+      const clamped = clampRectToViewport(r, vw, vh)
+      if (clamped.x === r.x && clamped.y === r.y && clamped.w === r.w && clamped.h === r.h) {
+        return prev
+      }
+      return { ...prev, [id]: clamped }
+    })
+  }, [])
+
   const handleFocusApp = useCallback(
     (id) => {
       closeAllOverlays()
+      clampWindowById(id)
       const nextZ = ++zCounterRef.current
       setWindows((prev) => ({
         ...prev,
@@ -437,13 +465,14 @@ function App() {
       }))
       setActiveApp(id)
     },
-    [closeAllOverlays]
+    [closeAllOverlays, clampWindowById]
   )
 
   const handleOpenApp = useCallback(
     (id) => {
       if (!APP_META[id]) return
       closeAllOverlays()
+      clampWindowById(id)
       window.dispatchEvent(new CustomEvent('dock-bounce', { detail: id }))
       const nextZ = ++zCounterRef.current
       setWindows((prev) => ({
@@ -452,7 +481,7 @@ function App() {
       }))
       setActiveApp(id)
     },
-    [closeAllOverlays]
+    [closeAllOverlays, clampWindowById]
   )
 
   const handleCloseApp = useCallback(
@@ -730,6 +759,7 @@ function App() {
         <>
           {/* Top Menu Bar (26px) */}
           <MenuBar
+            now={now}
             activeApp={activeApp}
             openApps={openApps}
             activeOverlay={activeOverlay}

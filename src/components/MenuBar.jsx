@@ -28,6 +28,7 @@ function formatISTClock(date) {
 }
 
 export default function MenuBar({
+  now: sharedNow,
   activeApp,
   openApps,
   activeOverlay,
@@ -61,11 +62,13 @@ export default function MenuBar({
   onLockScreen,
   onShowToast,
 }) {
-  const [now, setNow] = useState(() => new Date())
+  const [fallbackNow] = useState(() => new Date())
+  const now = sharedNow ?? fallbackNow
   const [helpQuery, setHelpQuery] = useState('')
   const [copiedNotice, setCopiedNotice] = useState(false)
   const [brandHoverKey, setBrandHoverKey] = useState(0)
   const barRef = useRef(null)
+  const switchedOnHoverRef = useRef(null)
 
   const openMenu =
     activeOverlay === 'brand'
@@ -78,11 +81,6 @@ export default function MenuBar({
 
   const isDark = appearance === 'dark'
   const isNight = wallpaperMode === 'night'
-
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000)
-    return () => clearInterval(timer)
-  }, [])
 
   useEffect(() => {
     if (!copiedNotice) return
@@ -256,12 +254,22 @@ export default function MenuBar({
               <div key={menu.label} className="relative">
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
+                    if (switchedOnHoverRef.current === menu.label) {
+                      switchedOnHoverRef.current = null
+                      return
+                    }
                     onSetOverlay?.(openMenu === menu.label ? null : `menu:${menu.label}`)
-                  }
+                  }}
                   onMouseEnter={() => {
-                    if (openMenu && openMenu !== 'brand') {
+                    if (openMenu && openMenu !== 'brand' && openMenu !== menu.label) {
+                      switchedOnHoverRef.current = menu.label
                       onSetOverlay?.(`menu:${menu.label}`)
+                    }
+                  }}
+                  onMouseLeave={() => {
+                    if (switchedOnHoverRef.current === menu.label) {
+                      switchedOnHoverRef.current = null
                     }
                   }}
                   className={`h-[20px] px-2 rounded text-[12.5px] transition-colors cursor-pointer ${

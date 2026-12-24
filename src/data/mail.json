@@ -2,6 +2,12 @@
   "topics": ["Build something", "UI / Design", "Music recs", "Just saying hi"],
   "defaultSubjectSuffix": "Hey athrvv",
   "bodyPlaceholder": "spill. what are we building?",
+  "topicPlaceholders": {
+    "Build something": "spill. what are we building?",
+    "UI / Design": "drop the figma link or tell me what feels off.",
+    "Music recs": "put me on — drop a track, album or artist.",
+    "Just saying hi": "hey — what's on your mind?"
+  },
   "footerHeadline": "Cool ideas, clean interfaces, or solid music recs.\nSame inbox. I reply to everything.",
   "footerNote": "Goes straight to my inbox.",
   "sentMessage": "Opening Gmail in a new tab — or copy athrvv.dev@gmail.com directly."
