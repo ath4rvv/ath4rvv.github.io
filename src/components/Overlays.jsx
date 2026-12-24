@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Search, ChevronUp, BookOpen, Dumbbell } from 'lucide-react'
 import {
@@ -49,6 +49,19 @@ function Wordmark({ text, className = '' }) {
 
 export function LockScreen({ locked, isPhone, onUnlock }) {
   const [now, setNow] = useState(() => new Date())
+  const unlockingRef = useRef(false)
+  const touchStartYRef = useRef(null)
+
+  const triggerUnlock = useCallback(() => {
+    if (!locked || unlockingRef.current) return
+    unlockingRef.current = true
+    onUnlock()
+  }, [locked, onUnlock])
+
+  useEffect(() => {
+    if (locked) unlockingRef.current = false
+  }, [locked])
+
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 60000)
     return () => clearInterval(timer)
@@ -59,11 +72,29 @@ export function LockScreen({ locked, isPhone, onUnlock }) {
       if (e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return
       e.preventDefault()
-      onUnlock()
+      triggerUnlock()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [locked, onUnlock])
+  }, [locked, triggerUnlock])
+
+  const handleWheel = (e) => {
+    if (Math.abs(e.deltaY) >= 24) triggerUnlock()
+  }
+
+  const handleTouchStart = (e) => {
+    touchStartYRef.current = e.touches?.[0]?.clientY ?? null
+  }
+
+  const handleTouchEnd = (e) => {
+    if (touchStartYRef.current === null) return
+    const endY = e.changedTouches?.[0]?.clientY
+    const startY = touchStartYRef.current
+    touchStartYRef.current = null
+    if (typeof endY === 'number' && startY - endY >= 40) {
+      triggerUnlock()
+    }
+  }
   const dateLabel = new Intl.DateTimeFormat('en-IN', {
     timeZone: 'Asia/Kolkata',
     weekday: 'long',
@@ -79,7 +110,10 @@ export function LockScreen({ locked, isPhone, onUnlock }) {
       initial={false}
       animate={{ y: locked ? '0%' : '-104%' }}
       transition={{ duration: 0.75, ease: [0.7, 0, 0.2, 1] }}
-      onClick={onUnlock}
+      onClick={triggerUnlock}
+      onWheel={handleWheel}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
       className={`fixed inset-0 z-[120] flex flex-col items-center justify-between px-6 py-12 text-white select-none cursor-pointer ${
         locked ? 'pointer-events-auto' : 'pointer-events-none'
       }`}
@@ -128,13 +162,13 @@ export function LockScreen({ locked, isPhone, onUnlock }) {
         type="button"
         onClick={(e) => {
           e.stopPropagation()
-          onUnlock()
+          triggerUnlock()
         }}
         className="flex flex-col items-center gap-1.5 text-white/85 hover:text-white transition-colors cursor-pointer"
       >
         <ChevronUp className="h-5 w-5 animate-bounce" />
         <span className="text-[12.5px] font-medium tracking-wide">
-          {isPhone ? 'Tap or swipe up to unlock' : 'Click anywhere to unlock'}
+          {isPhone ? 'Tap, swipe up, or scroll to unlock' : 'Click, scroll, or press any key to unlock'}
         </span>
       </button>
     </motion.div>

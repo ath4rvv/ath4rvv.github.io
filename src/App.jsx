@@ -79,7 +79,7 @@ const APP_META = {
 }
 
 const INITIAL_STATES = {
-  finder: { isOpen: true, isMinimized: false, isMaximized: false, zIndex: 2 },
+  finder: { isOpen: false, isMinimized: false, isMaximized: false, zIndex: 1 },
   safari: { isOpen: false, isMinimized: false, isMaximized: false, zIndex: 1 },
   terminal: { isOpen: false, isMinimized: false, isMaximized: false, zIndex: 1 },
   notes: { isOpen: false, isMinimized: false, isMaximized: false, zIndex: 1 },
@@ -118,6 +118,12 @@ const SESSION_KEY = 'athrvv-session-v1'
 const VALID_APP_IDS = Object.keys(INITIAL_STATES)
 const VALID_DESKTOP_ICON_IDS = new Set(DESKTOP_ICONS.map((item) => item.id))
 
+function getValidHashApp() {
+  if (typeof window === 'undefined') return null
+  const raw = window.location.hash.replace(/^#/, '').trim()
+  return raw && VALID_APP_IDS.includes(raw) ? raw : null
+}
+
 function loadSessionState() {
   try {
     if (typeof window === 'undefined') return null
@@ -128,7 +134,7 @@ function loadSessionState() {
 
     const appearance = data.appearance === 'dark' || data.appearance === 'light' ? data.appearance : 'light'
     const wallpaperMode = data.wallpaperMode === 'night' || data.wallpaperMode === 'day' ? data.wallpaperMode : 'day'
-    const activeApp = VALID_APP_IDS.includes(data.activeApp) ? data.activeApp : 'finder'
+    const activeApp = VALID_APP_IDS.includes(data.activeApp) ? data.activeApp : null
 
     const windows = { ...INITIAL_STATES }
     let maxZ = 3
@@ -174,6 +180,7 @@ function loadSessionState() {
 
 function App() {
   const [savedSession] = useState(loadSessionState)
+  const [initialHashApp] = useState(getValidHashApp)
   const [appearance, setAppearance] = useState(() => savedSession?.appearance ?? 'light')
   const [wallpaperMode, setWallpaperMode] = useState(() => savedSession?.wallpaperMode ?? 'day')
   const [brightness, setBrightness] = useState(100)
@@ -203,21 +210,29 @@ function App() {
   )
   // Always start on LockScreen on fresh load or reload (never persisted unlocked)
   const [locked, setLocked] = useState(true)
-  const [windows, setWindows] = useState(() => savedSession?.windows ?? INITIAL_STATES)
+  const [windows, setWindows] = useState(() => {
+    const base = savedSession?.windows ?? INITIAL_STATES
+    if (!initialHashApp) return base
+    const nextZ = (savedSession?.maxZ ?? 3) + 1
+    return {
+      ...base,
+      [initialHashApp]: { ...base[initialHashApp], isOpen: true, isMinimized: false, zIndex: nextZ },
+    }
+  })
   const [rects, setRects] = useState(() =>
     computeInitialRects(
       typeof window !== 'undefined' ? window.innerWidth : 1280,
       typeof window !== 'undefined' ? window.innerHeight : 760
     )
   )
-  const [activeApp, setActiveApp] = useState(() => savedSession?.activeApp ?? 'finder')
+  const [activeApp, setActiveApp] = useState(() => initialHashApp ?? savedSession?.activeApp ?? null)
   const [aboutAppTarget, setAboutAppTarget] = useState('finder')
   const [slowMoWin, setSlowMoWin] = useState(null)
   const [exitModes, setExitModes] = useState({})
   const [toastMsg, setToastMsg] = useState(null)
   const [wordmarkWave, setWordmarkWave] = useState(0)
   const [now, setNow] = useState(() => new Date())
-  const zCounterRef = useRef(savedSession?.maxZ ?? 3)
+  const zCounterRef = useRef((savedSession?.maxZ ?? 3) + (initialHashApp ? 1 : 0))
   const windowsRef = useRef(windows)
   useEffect(() => {
     windowsRef.current = windows
@@ -276,6 +291,43 @@ function App() {
   useEffect(() => {
     document.body.classList.toggle('calm', reduceMotion)
   }, [reduceMotion])
+
+  // Sync currently focused visible window to URL hash (replaceState avoids history clutter)
+  useEffect(() => {
+    try {
+      const topVisible = Object.entries(windows)
+        .filter(([, w]) => w.isOpen && !w.isMinimized)
+        .sort((a, b) => b[1].zIndex - a[1].zIndex)[0]?.[0] ?? null
+      const hashTarget =
+        activeApp && windows[activeApp]?.isOpen && !windows[activeApp]?.isMinimized
+          ? activeApp
+          : topVisible
+      const desiredHash = hashTarget ? `#${hashTarget}` : ''
+      if (window.location.hash !== desiredHash) {
+        const nextUrl = desiredHash || `${window.location.pathname}${window.location.search}`
+        window.history.replaceState(null, '', nextUrl)
+      }
+    } catch {
+      // Ignore restricted history environments
+    }
+  }, [activeApp, windows])
+
+  // Open & focus valid #<appId> when URL hash changes (safely ignore unknown hashes)
+  useEffect(() => {
+    const onHashChange = () => {
+      const appId = getValidHashApp()
+      if (!appId) return
+      closeAllOverlays()
+      const nextZ = ++zCounterRef.current
+      setWindows((prev) => ({
+        ...prev,
+        [appId]: { ...prev[appId], isOpen: true, isMinimized: false, zIndex: nextZ },
+      }))
+      setActiveApp(appId)
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [closeAllOverlays])
 
   // Persist lightweight desktop session state (never locked, Notes edits, or Reminders items)
   useEffect(() => {
@@ -415,7 +467,7 @@ function App() {
           .filter(([, w]) => w.isOpen && !w.isMinimized)
           .sort((a, b) => b[1].zIndex - a[1].zIndex)
         setWindows(next)
-        setActiveApp(remaining[0]?.[0] ?? 'finder')
+        setActiveApp(remaining[0]?.[0] ?? null)
       })
     },
     [scheduleRaf]
@@ -436,7 +488,7 @@ function App() {
           .filter(([, w]) => w.isOpen && !w.isMinimized)
           .sort((a, b) => b[1].zIndex - a[1].zIndex)
         setWindows(next)
-        setActiveApp(remaining[0]?.[0] ?? 'finder')
+        setActiveApp(remaining[0]?.[0] ?? null)
       }
       if (shift) {
         setSlowMoWin(id)
