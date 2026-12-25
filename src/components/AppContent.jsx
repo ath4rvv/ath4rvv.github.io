@@ -39,6 +39,7 @@ import BrandWordmark from './BrandWordmark'
 import {
   FinderIcon,
   SafariIcon,
+  ProjectsIcon,
   TerminalIcon,
   NotesIcon,
   MusicIcon,
@@ -117,6 +118,7 @@ const FINDER_SECTIONS = {
     icon: LayoutGrid,
     items: [
       { id: 'safari', name: 'Safari', Icon: SafariIcon, action: 'safari' },
+      { id: 'projects', name: 'Projects', Icon: ProjectsIcon, action: 'projects' },
       { id: 'terminal', name: 'Terminal', Icon: TerminalIcon, action: 'terminal' },
       { id: 'notes', name: 'Notes', Icon: NotesIcon, action: 'notes' },
       { id: 'music', name: 'Music', Icon: MusicIcon, action: 'music' },
@@ -399,14 +401,11 @@ export function FinderApp({ isDark, onOpenApp, onOpenSpotlight, onShowToast, ini
 /* -------------------------------------------------------------------------- */
 
 const SAFARI_BRAND_GLOW = {
-  github:
-    'bg-[radial-gradient(circle_at_85%_15%,rgba(100,116,139,0.2),transparent_62%)] dark:bg-[radial-gradient(circle_at_85%_15%,rgba(148,163,184,0.22),transparent_62%)]',
-  linkedin:
-    'bg-[radial-gradient(circle_at_85%_15%,rgba(10,102,194,0.2),transparent_62%)] dark:bg-[radial-gradient(circle_at_85%_15%,rgba(56,152,255,0.24),transparent_62%)]',
-  x:
-    'bg-[radial-gradient(circle_at_85%_15%,rgba(24,24,27,0.12),transparent_62%)] dark:bg-[radial-gradient(circle_at_85%_15%,rgba(244,244,245,0.16),transparent_62%)]',
+  github: 'bg-[radial-gradient(circle_at_85%_15%,rgba(100,116,139,0.2),transparent_62%)]',
+  linkedin: 'bg-[radial-gradient(circle_at_85%_15%,rgba(10,102,194,0.2),transparent_62%)]',
+  x: 'bg-[radial-gradient(circle_at_85%_15%,rgba(24,24,27,0.12),transparent_62%)]',
   instagram:
-    'bg-[radial-gradient(circle_at_85%_15%,rgba(225,48,108,0.18),rgba(247,119,55,0.08)_42%,transparent_72%)] dark:bg-[radial-gradient(circle_at_85%_15%,rgba(225,48,108,0.24),rgba(247,119,55,0.12)_42%,transparent_72%)]',
+    'bg-[radial-gradient(circle_at_85%_15%,rgba(225,48,108,0.18),rgba(247,119,55,0.08)_42%,transparent_72%)]',
 }
 
 const SAFARI_PINNED_NOTE_SLUG = 'building-a-study-tracker-that-doesnt-actually-suck'
@@ -492,16 +491,16 @@ export function SafariApp({ isFocused = false, onOpenSpotlight, onShowToast }) {
   const secondaryProfiles = SAFARI_BOOKMARKS.slice(1, 4)
 
   const surfaceTileClass =
-    'group relative overflow-hidden rounded-[18px] border border-black/[0.075] dark:border-white/[0.08] bg-white dark:bg-[#141417] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(0,0,0,0.03),0_8px_24px_-12px_rgba(0,0,0,0.08)] dark:shadow-[0_0_0_1px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.06)] transition-[border-color,box-shadow,background-color] duration-200 hover:border-black/[0.13] dark:hover:border-white/[0.15] hover:bg-white dark:hover:bg-[#18181c] hover:shadow-[inset_0_1px_0_rgba(255,255,255,1),0_2px_6px_rgba(0,0,0,0.04),0_14px_30px_-12px_rgba(0,0,0,0.12)] dark:hover:shadow-[0_0_0_1px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007aff]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f5f5f7] dark:focus-visible:ring-[#3898ff]/80 dark:focus-visible:ring-offset-[#0b0b0d] touch-manipulation'
+    'group relative overflow-hidden rounded-[18px] border border-black/[0.075] bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(0,0,0,0.03),0_8px_24px_-12px_rgba(0,0,0,0.08)] transition-[border-color,box-shadow,background-color] duration-200 hover:border-black/[0.13] hover:bg-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,1),0_2px_6px_rgba(0,0,0,0.04),0_14px_30px_-12px_rgba(0,0,0,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007aff]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f5f5f7] touch-manipulation'
 
   const cursorSpotlightClass =
-    'pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-[radial-gradient(280px_circle_at_var(--mx,50%)_var(--my,50%),rgba(0,0,0,0.028),transparent_65%)] dark:bg-[radial-gradient(280px_circle_at_var(--mx,50%)_var(--my,50%),rgba(255,255,255,0.055),transparent_65%)]'
+    'pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-[radial-gradient(280px_circle_at_var(--mx,50%)_var(--my,50%),rgba(0,0,0,0.028),transparent_65%)]'
 
   const keycapClass =
-    'inline-flex items-center justify-center rounded-[5px] border border-black/[0.12] border-b-black/[0.22] dark:border-white/[0.14] dark:border-b-white/[0.26] bg-gradient-to-b from-white to-[#f1f1f4] dark:from-white/[0.11] dark:to-white/[0.05] font-mono-os text-[10px] font-medium leading-none text-[#4b4b52] dark:text-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_1px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_1px_2px_rgba(0,0,0,0.5)]'
+    'inline-flex items-center justify-center rounded-[5px] border border-black/[0.12] border-b-black/[0.22] bg-gradient-to-b from-white to-[#f1f1f4] font-mono-os text-[10px] font-medium leading-none text-[#4b4b52] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_1px_rgba(0,0,0,0.06)]'
 
   const focusBtnClass =
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007aff]/70 dark:focus-visible:ring-[#3898ff]/80 touch-manipulation'
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007aff]/70 touch-manipulation'
 
   const cardEnter = (index) => ({
     initial: { opacity: 0, y: 6 },
@@ -517,7 +516,7 @@ export function SafariApp({ isFocused = false, onOpenSpotlight, onShowToast }) {
 
   return (
     <div
-      className="h-full w-full min-w-0 flex flex-col overflow-hidden bg-[#f5f5f7] dark:bg-[#0b0b0d] text-[#1d1d1f] dark:text-[#f5f5f7]"
+      className="h-full w-full min-w-0 flex flex-col overflow-hidden bg-[#f5f5f7] text-[#1d1d1f]"
     >
       {/* Unified 44px macOS Safari Toolbar */}
       <div
@@ -539,7 +538,7 @@ export function SafariApp({ isFocused = false, onOpenSpotlight, onShowToast }) {
               type="button"
               aria-label="Sidebar"
               title="Bookmarks"
-              className={`h-7 w-7 rounded-md flex items-center justify-center opacity-60 hover:opacity-100 hover:bg-black/6 dark:hover:bg-white/10 cursor-pointer ${focusBtnClass}`}
+              className={`h-7 w-7 rounded-md flex items-center justify-center opacity-60 hover:opacity-100 hover:bg-black/6 cursor-pointer ${focusBtnClass}`}
             >
               <PanelLeft className="h-[15px] w-[15px]" strokeWidth={1.8} aria-hidden="true" />
             </button>
@@ -582,7 +581,7 @@ export function SafariApp({ isFocused = false, onOpenSpotlight, onShowToast }) {
             onClick={() => onOpenSpotlight?.()}
             aria-label="Open Spotlight Search"
             title="Search (⌘K)"
-            className={`h-[26px] px-2 rounded-[7px] flex items-center gap-1.5 border border-black/[0.09] dark:border-white/[0.12] bg-black/[0.03] dark:bg-white/[0.055] hover:bg-black/[0.065] dark:hover:bg-white/[0.1] text-[11.5px] opacity-85 hover:opacity-100 transition-colors cursor-pointer ${focusBtnClass}`}
+            className={`h-[26px] px-2 rounded-[7px] flex items-center gap-1.5 border border-black/[0.09] bg-black/[0.03] hover:bg-black/[0.065] text-[11.5px] opacity-85 hover:opacity-100 transition-colors cursor-pointer ${focusBtnClass}`}
           >
             <Search className="h-3 w-3 shrink-0" strokeWidth={2.2} aria-hidden="true" />
             <kbd className={`hidden sm:inline-flex h-[16px] px-1 ${keycapClass}`}>⌘K</kbd>
@@ -592,7 +591,7 @@ export function SafariApp({ isFocused = false, onOpenSpotlight, onShowToast }) {
             onClick={() => setRefreshTick((t) => t + 1)}
             aria-label="Reload"
             title="Reload"
-            className={`h-7 w-7 rounded-md flex items-center justify-center hover:bg-black/6 dark:hover:bg-white/10 opacity-70 hover:opacity-100 cursor-pointer ${focusBtnClass}`}
+            className={`h-7 w-7 rounded-md flex items-center justify-center hover:bg-black/6 opacity-70 hover:opacity-100 cursor-pointer ${focusBtnClass}`}
           >
             <RotateCw
               className={`h-3.5 w-3.5 transition-transform duration-300 ${
@@ -606,10 +605,10 @@ export function SafariApp({ isFocused = false, onOpenSpotlight, onShowToast }) {
             onClick={handleCopyUrl}
             aria-label="Share link"
             title={copiedUrl ? `Copied ${SAFARI_URL_LABEL}` : 'Copy link'}
-            className={`h-7 w-7 rounded-md flex items-center justify-center hover:bg-black/6 dark:hover:bg-white/10 opacity-70 hover:opacity-100 cursor-pointer ${focusBtnClass}`}
+            className={`h-7 w-7 rounded-md flex items-center justify-center hover:bg-black/6 opacity-70 hover:opacity-100 cursor-pointer ${focusBtnClass}`}
           >
             {copiedUrl ? (
-              <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
             ) : (
               <Share className="h-3.5 w-3.5" aria-hidden="true" />
             )}
@@ -619,7 +618,7 @@ export function SafariApp({ isFocused = false, onOpenSpotlight, onShowToast }) {
             onClick={handleCopyUrl}
             aria-label="New tab"
             title="New Tab"
-            className={`hidden sm:flex h-7 w-7 rounded-md items-center justify-center hover:bg-black/6 dark:hover:bg-white/10 opacity-70 hover:opacity-100 cursor-pointer ${focusBtnClass}`}
+            className={`hidden sm:flex h-7 w-7 rounded-md items-center justify-center hover:bg-black/6 opacity-70 hover:opacity-100 cursor-pointer ${focusBtnClass}`}
           >
             <Plus className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
           </button>
@@ -645,7 +644,7 @@ export function SafariApp({ isFocused = false, onOpenSpotlight, onShowToast }) {
             href={site.url}
             target="_blank"
             rel="noopener noreferrer"
-            className={`flex-1 min-w-[92px] h-[22px] px-2.5 rounded-[6px] flex items-center justify-center gap-1.5 text-[11.5px] font-medium font-sans tracking-[-0.01em] opacity-75 hover:opacity-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors shrink-0 ${focusBtnClass}`}
+            className={`flex-1 min-w-[92px] h-[22px] px-2.5 rounded-[6px] flex items-center justify-center gap-1.5 text-[11.5px] font-medium font-sans tracking-[-0.01em] opacity-75 hover:opacity-100 hover:bg-black/[0.05] transition-colors shrink-0 ${focusBtnClass}`}
             style={{ color: 'var(--win-fg)' }}
           >
             <span className="w-[14px] h-[14px] shrink-0 flex items-center justify-center" aria-hidden="true">
@@ -657,22 +656,22 @@ export function SafariApp({ isFocused = false, onOpenSpotlight, onShowToast }) {
       </div>
 
       {/* Layered Sequoia Start Page Canvas (Apple/Linear tonal restraint + editorial Bento grid) */}
-      <div className="relative flex-1 min-h-0 overflow-y-auto overflow-x-hidden os-scroll bg-[radial-gradient(ellipse_70%_45%_at_50%_-10%,rgba(255,255,255,0.8),transparent_65%)] dark:bg-[radial-gradient(ellipse_65%_42%_at_50%_-12%,rgba(255,255,255,0.04),transparent_65%)]">
+      <div className="relative flex-1 min-h-0 overflow-y-auto overflow-x-hidden os-scroll bg-[radial-gradient(ellipse_70%_45%_at_50%_-10%,rgba(255,255,255,0.8),transparent_65%)]">
         <div className="max-w-[820px] mx-auto px-4 sm:px-8 py-5 sm:py-6 space-y-4 sm:space-y-5 w-full min-w-0">
           {/* Editorial Heading */}
           <header className="flex items-baseline justify-between gap-4 min-w-0">
             <div className="min-w-0">
-              <h2 className="text-[28px] sm:text-[31px] font-bold tracking-[-0.032em] leading-[1.06] text-[#1d1d1f] dark:text-[#f5f5f7] antialiased [text-wrap:balance]">
+              <h2 className="text-[28px] sm:text-[31px] font-bold tracking-[-0.032em] leading-[1.06] text-[#1d1d1f] antialiased [text-wrap:balance]">
                 Profiles
               </h2>
-              <p className="font-editorial text-[19px] sm:text-[21px] leading-[1.3] mt-0.5 text-[#525252] dark:text-neutral-400">
+              <p className="font-editorial text-[19px] sm:text-[21px] leading-[1.3] mt-0.5 text-[#525252]">
                 {SAFARI_LEDE}
               </p>
             </div>
-            <div className="hidden sm:inline-flex items-center gap-1.5 font-sans text-[11.5px] font-medium tracking-[-0.005em] antialiased text-[#525252] dark:text-neutral-400 shrink-0 select-none">
+            <div className="hidden sm:inline-flex items-center gap-1.5 font-sans text-[11.5px] font-medium tracking-[-0.005em] antialiased text-[#525252] shrink-0 select-none">
               <kbd className={`h-[19px] px-1.5 ${keycapClass}`}>1–4</kbd>
               <span>open</span>
-              <span className="text-[#5c5c63]/60 dark:text-neutral-500 mx-0.5" aria-hidden="true">·</span>
+              <span className="text-[#5c5c63]/60 mx-0.5" aria-hidden="true">·</span>
               <kbd className={`h-[19px] min-w-[19px] px-1 ${keycapClass}`}>C</kbd>
               <span>email</span>
             </div>
@@ -689,10 +688,10 @@ export function SafariApp({ isFocused = false, onOpenSpotlight, onShowToast }) {
               <div aria-hidden="true" className={cursorSpotlightClass} />
               <div className="relative space-y-3 min-w-0">
                 <div className="flex flex-wrap items-center justify-between gap-2.5 min-w-0">
-                  <div className="font-wordmark text-[28px] tracking-[-0.045em] leading-none text-[#1d1d1f] dark:text-white">
+                  <div className="font-wordmark text-[28px] tracking-[-0.045em] leading-none text-[#1d1d1f]">
                     {SITE_PROFILE.brand}
                   </div>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-black/[0.08] dark:border-white/[0.09] bg-black/[0.03] dark:bg-white/[0.045] font-sans text-[11.5px] font-medium tracking-[-0.005em] antialiased text-[#2c2c2e] dark:text-neutral-200 shrink-0 whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-black/[0.08] bg-black/[0.03] font-sans text-[11.5px] font-medium tracking-[-0.005em] antialiased text-[#2c2c2e] shrink-0 whitespace-nowrap">
                     <span
                       aria-hidden="true"
                       className="h-[6px] w-[6px] rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.65)]"
@@ -702,16 +701,16 @@ export function SafariApp({ isFocused = false, onOpenSpotlight, onShowToast }) {
                 </div>
 
                 <div className="space-y-1.5 min-w-0">
-                  <p className="font-sans text-[14px] font-medium leading-[1.4] tracking-[-0.014em] antialiased text-[#1d1d1f] dark:text-[#f4f4f5]">
+                  <p className="font-sans text-[14px] font-medium leading-[1.4] tracking-[-0.014em] antialiased text-[#1d1d1f]">
                     {SITE_PROFILE.tagline}
                   </p>
-                  <p className="font-sans text-[13px] leading-[1.52] tracking-[-0.006em] antialiased text-[#52525b] dark:text-[#a1a1aa] max-w-[46ch]">
+                  <p className="font-sans text-[13px] leading-[1.52] tracking-[-0.006em] antialiased text-[#52525b] max-w-[46ch]">
                     {SITE_PROFILE.bio}
                   </p>
                 </div>
               </div>
 
-              <div className="relative pt-3 border-t border-black/[0.065] dark:border-white/[0.085] flex flex-wrap items-center justify-between gap-2.5 min-w-0">
+              <div className="relative pt-3 border-t border-black/[0.065] flex flex-wrap items-center justify-between gap-2.5 min-w-0">
                 <motion.button
                   type="button"
                   onClick={handleCopyEmail}
@@ -722,8 +721,8 @@ export function SafariApp({ isFocused = false, onOpenSpotlight, onShowToast }) {
                   aria-label={copiedEmail ? 'Email copied to clipboard' : `Copy email address ${SITE_PROFILE.email}`}
                   className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border font-sans text-[13px] font-medium tracking-[-0.01em] antialiased transition-colors duration-150 cursor-pointer min-w-0 max-w-full ${focusBtnClass} ${
                     copiedEmail
-                      ? 'border-emerald-600/30 dark:border-emerald-400/35 bg-emerald-500/[0.1] dark:bg-emerald-400/[0.14] text-[#047857] dark:text-emerald-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] dark:shadow-none'
-                      : 'border-black/[0.09] dark:border-white/[0.12] bg-black/[0.035] dark:bg-white/[0.06] text-[#1d1d1f] dark:text-[#f5f5f7] shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_1px_2px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.3)] hover:bg-black/[0.06] dark:hover:bg-white/[0.11] hover:border-black/[0.15] dark:hover:border-white/[0.2]'
+                      ? 'border-emerald-600/30 bg-emerald-500/[0.1] text-[#047857] shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]'
+                      : 'border-black/[0.09] bg-black/[0.035] text-[#1d1d1f] shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_1px_2px_rgba(0,0,0,0.03)] hover:bg-black/[0.06] hover:border-black/[0.15]'
                   }`}
                 >
                   <AnimatePresence mode="wait" initial={false}>
@@ -748,7 +747,7 @@ export function SafariApp({ isFocused = false, onOpenSpotlight, onShowToast }) {
                         transition={{ duration: 0.14 }}
                         className="inline-flex items-center gap-1.5 min-w-0"
                       >
-                        <Copy className="h-3.5 w-3.5 shrink-0 text-[#5c5c63] dark:text-neutral-400" strokeWidth={1.9} aria-hidden="true" />
+                        <Copy className="h-3.5 w-3.5 shrink-0 text-[#5c5c63]" strokeWidth={1.9} aria-hidden="true" />
                         <span className="truncate">{SITE_PROFILE.email}</span>
                       </motion.span>
                     )}
@@ -757,7 +756,7 @@ export function SafariApp({ isFocused = false, onOpenSpotlight, onShowToast }) {
                 <span className="sr-only" aria-live="polite">
                   {copiedEmail ? 'Email address copied to clipboard' : ''}
                 </span>
-                <span className="font-sans text-[12px] font-medium tracking-[-0.01em] antialiased text-[#5c5c63] dark:text-neutral-400 shrink-0">
+                <span className="font-sans text-[12px] font-medium tracking-[-0.01em] antialiased text-[#5c5c63] shrink-0">
                   {SITE_PROFILE.locationFooter}
                 </span>
               </div>
@@ -794,20 +793,20 @@ export function SafariApp({ isFocused = false, onOpenSpotlight, onShowToast }) {
                       1
                     </kbd>
                     <ArrowUpRight
-                      className="h-[15px] w-[15px] text-[#636369] dark:text-[#9a9aa3] transition-[transform,color] duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1d1d1f] dark:group-hover:text-white"
+                      className="h-[15px] w-[15px] text-[#636369] transition-[transform,color] duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1d1d1f]"
                       strokeWidth={1.85}
                       aria-hidden="true"
                     />
                   </div>
                 </div>
                 <div className="relative min-w-0">
-                  <div className="font-sans text-[15px] font-semibold tracking-[-0.015em] leading-tight text-[#1d1d1f] dark:text-[#f5f5f7] antialiased truncate">
+                  <div className="font-sans text-[15px] font-semibold tracking-[-0.015em] leading-tight text-[#1d1d1f] antialiased truncate">
                     {primaryProfile.name}
                   </div>
-                  <div className="font-sans text-[12.5px] font-normal tracking-[-0.01em] antialiased text-[#5c5c63] dark:text-neutral-400 truncate mt-0.5">
+                  <div className="font-sans text-[12.5px] font-normal tracking-[-0.01em] antialiased text-[#5c5c63] truncate mt-0.5">
                     {primaryProfile.subtitle}
                   </div>
-                  <p className="font-sans text-[13px] leading-[1.45] tracking-[-0.005em] antialiased text-[#424245] dark:text-neutral-300 mt-2.5">
+                  <p className="font-sans text-[13px] leading-[1.45] tracking-[-0.005em] antialiased text-[#424245] mt-2.5">
                     {primaryProfile.description}
                   </p>
                 </div>
@@ -846,20 +845,20 @@ export function SafariApp({ isFocused = false, onOpenSpotlight, onShowToast }) {
                       {idx + 2}
                     </kbd>
                     <ArrowUpRight
-                      className="h-[15px] w-[15px] text-[#636369] dark:text-[#9a9aa3] transition-[transform,color] duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1d1d1f] dark:group-hover:text-white"
+                      className="h-[15px] w-[15px] text-[#636369] transition-[transform,color] duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1d1d1f]"
                       strokeWidth={1.85}
                       aria-hidden="true"
                     />
                   </div>
                 </div>
                 <div className="relative min-w-0">
-                  <div className="font-sans text-[15px] font-semibold tracking-[-0.015em] leading-tight text-[#1d1d1f] dark:text-[#f5f5f7] antialiased truncate">
+                  <div className="font-sans text-[15px] font-semibold tracking-[-0.015em] leading-tight text-[#1d1d1f] antialiased truncate">
                     {site.name}
                   </div>
-                  <div className="font-sans text-[12.5px] font-normal tracking-[-0.01em] antialiased text-[#5c5c63] dark:text-neutral-400 truncate mt-0.5">
+                  <div className="font-sans text-[12.5px] font-normal tracking-[-0.01em] antialiased text-[#5c5c63] truncate mt-0.5">
                     {site.subtitle}
                   </div>
-                  <p className="font-sans text-[13px] leading-[1.45] tracking-[-0.005em] antialiased text-[#424245] dark:text-neutral-300 mt-2.5">
+                  <p className="font-sans text-[13px] leading-[1.45] tracking-[-0.005em] antialiased text-[#424245] mt-2.5">
                     {site.description}
                   </p>
                 </div>
@@ -879,27 +878,27 @@ export function SafariApp({ isFocused = false, onOpenSpotlight, onShowToast }) {
                 <div aria-hidden="true" className={cursorSpotlightClass} />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-[radial-gradient(circle_at_6%_50%,rgba(217,119,6,0.13),transparent_48%)] dark:bg-[radial-gradient(circle_at_6%_50%,rgba(251,191,36,0.13),transparent_48%)]"
+                  className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-[radial-gradient(circle_at_6%_50%,rgba(217,119,6,0.13),transparent_48%)]"
                 />
                 <div
                   aria-hidden="true"
-                  className="relative w-[42px] h-[42px] rounded-[11px] shrink-0 flex items-center justify-center border border-amber-500/25 dark:border-amber-400/25 bg-gradient-to-b from-amber-50 to-amber-100/90 dark:from-amber-400/22 dark:to-amber-600/12 text-[#92400e] dark:text-amber-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.88),0_2px_6px_rgba(217,119,6,0.12)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_2px_8px_rgba(0,0,0,0.3)] transition-transform duration-200 ease-out group-hover:scale-[1.04]"
+                  className="relative w-[42px] h-[42px] rounded-[11px] shrink-0 flex items-center justify-center border border-amber-500/25 bg-gradient-to-b from-amber-50 to-amber-100/90 text-[#92400e] shadow-[inset_0_1px_0_rgba(255,255,255,0.88),0_2px_6px_rgba(217,119,6,0.12)] transition-transform duration-200 ease-out group-hover:scale-[1.04]"
                 >
                   <BookOpen className="h-[19px] w-[19px]" strokeWidth={1.85} />
                 </div>
                 <div className="relative min-w-0 flex-1">
-                  <div className="font-sans text-[11.5px] font-medium tracking-[-0.005em] antialiased text-[#5c5c63] dark:text-neutral-400 truncate">
+                  <div className="font-sans text-[11.5px] font-medium tracking-[-0.005em] antialiased text-[#5c5c63] truncate">
                     Reading List · {readingListMatch.note.date}
                   </div>
-                  <div className="font-sans text-[14.5px] font-semibold tracking-[-0.015em] leading-snug text-[#1d1d1f] dark:text-[#f5f5f7] antialiased truncate mt-0.5">
+                  <div className="font-sans text-[14.5px] font-semibold tracking-[-0.015em] leading-snug text-[#1d1d1f] antialiased truncate mt-0.5">
                     {readingListMatch.note.title}
                   </div>
-                  <div className="font-sans text-[12.5px] leading-[1.4] tracking-[-0.005em] antialiased text-[#424245] dark:text-neutral-300 truncate mt-0.5">
+                  <div className="font-sans text-[12.5px] leading-[1.4] tracking-[-0.005em] antialiased text-[#424245] truncate mt-0.5">
                     {readingListMatch.note.subtitle}
                   </div>
                 </div>
                 <ArrowUpRight
-                  className="relative h-[15px] w-[15px] shrink-0 text-[#636369] dark:text-[#9a9aa3] transition-[transform,color] duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1d1d1f] dark:group-hover:text-white"
+                  className="relative h-[15px] w-[15px] shrink-0 text-[#636369] transition-[transform,color] duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1d1d1f]"
                   strokeWidth={1.85}
                   aria-hidden="true"
                 />
@@ -916,7 +915,7 @@ export function SafariApp({ isFocused = false, onOpenSpotlight, onShowToast }) {
 /*                       Terminal (Reference-Grade Craft)                     */
 /* -------------------------------------------------------------------------- */
 
-const ALL_APPS = ['finder', 'safari', 'terminal', 'notes', 'music', 'reminders', 'mail', 'trash', 'settings', 'about']
+const ALL_APPS = ['finder', 'safari', 'projects', 'terminal', 'notes', 'music', 'reminders', 'mail', 'trash', 'settings', 'about']
 const TERMINAL_COMMANDS = [
   'help',
   'whoami',
@@ -3037,6 +3036,7 @@ export function TrashApp() {
 const ABOUT_ICON_MAP = {
   finder: FinderIcon,
   safari: SafariIcon,
+  projects: ProjectsIcon,
   terminal: TerminalIcon,
   notes: NotesIcon,
   music: MusicIcon,
@@ -3375,6 +3375,30 @@ export function SettingsApp({
             </label>
           )}
         </div>
+      </div>
+    </div>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/*                     Projects (Minimal Placeholder Shell)                   */
+/* -------------------------------------------------------------------------- */
+
+export function ProjectsApp({ activeSlug = null, onSelectSlug }) {
+  // No project records yet: gracefully clear any unknown #projects/<slug> back to #projects
+  useEffect(() => {
+    if (activeSlug) onSelectSlug?.(null)
+  }, [activeSlug, onSelectSlug])
+
+  return (
+    <div className="h-full w-full min-w-0 flex flex-col items-center justify-center p-6 text-center overflow-auto os-scroll bg-[#f5f5f7] text-[#1d1d1f]">
+      <div className="max-w-[360px] space-y-1.5">
+        <h2 className="text-[22px] font-bold tracking-[-0.025em] leading-tight text-[#1d1d1f]">
+          Projects
+        </h2>
+        <p className="font-editorial text-[19px] leading-snug text-[#6e6e73]">
+          coming together. check back soon.
+        </p>
       </div>
     </div>
   )

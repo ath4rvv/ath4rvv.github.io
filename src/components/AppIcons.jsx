@@ -28,6 +28,10 @@ export function SafariIcon({ className = 'w-full h-full' }) {
   return <LiquidIconImg src="/icons/safari.webp" alt="Safari" className={className} />
 }
 
+export function ProjectsIcon({ className = 'w-full h-full' }) {
+  return <LiquidIconImg src="/icons/projects.svg" alt="Projects" className={className} />
+}
+
 export function TerminalIcon({ className = 'w-full h-full' }) {
   return <LiquidIconImg src="/icons/terminal.webp" alt="Terminal" className={className} />
 }

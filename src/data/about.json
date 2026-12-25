@@ -10,6 +10,7 @@
   "appAbout": {
     "finder": { "name": "Finder", "subtitle": "files, somewhat organised." },
     "safari": { "name": "Safari", "subtitle": "where to find me." },
+    "projects": { "name": "Projects", "subtitle": "builds, tools, and experiments." },
     "terminal": { "name": "Terminal", "subtitle": "for the nosy ones." },
     "notes": { "name": "Notes", "subtitle": "brain, but searchable." },
     "music": { "name": "Music", "subtitle": "on repeat." },

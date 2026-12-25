@@ -9,6 +9,7 @@ import {
 import {
   FinderIcon,
   SafariIcon,
+  ProjectsIcon,
   TerminalIcon,
   NotesIcon,
   MusicIcon,
@@ -17,10 +18,11 @@ import {
   TrashIcon,
 } from './AppIcons'
 
-// Exact requested Dock order: Finder, Safari, Terminal, Notes, Music, Reminders, Mail | Trash
+// Dock order: Finder, Safari, Projects, Terminal, Notes, Music, Reminders, Mail | Trash
 const DOCK_ITEMS = [
   { id: 'finder', label: 'Finder', Icon: FinderIcon },
   { id: 'safari', label: 'Safari', Icon: SafariIcon },
+  { id: 'projects', label: 'Projects', Icon: ProjectsIcon },
   { id: 'terminal', label: 'Terminal', Icon: TerminalIcon },
   { id: 'notes', label: 'Notes', Icon: NotesIcon },
   { id: 'music', label: 'Music', Icon: MusicIcon },

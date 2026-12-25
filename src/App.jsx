@@ -11,6 +11,7 @@ import { FolderIcon, TextFileIcon, SkillsIcon } from './components/AppIcons'
 import {
   FinderApp,
   SafariApp,
+  ProjectsApp,
   TerminalApp,
   NotesApp,
   MusicApp,
@@ -65,6 +66,7 @@ function computeInitialRects(vw, vh) {
   return {
     finder: place(820, 520, 48, -4, true),
     safari: place(1020, 600, -6, -4),
+    projects: place(880, 600, 14, -4),
     terminal: place(740, 470, 12, 6),
     notes: place(940, 580, -8, -4),
     music: place(900, 580, -10, -4),
@@ -79,7 +81,8 @@ function computeInitialRects(vw, vh) {
 
 const APP_META = {
   finder: { title: 'Finder', customChrome: true, minWidth: 520, minHeight: 340 },
-  safari: { title: 'Safari', customChrome: true, minWidth: 420, minHeight: 320 },
+  safari: { title: 'Safari', customChrome: true, alwaysLight: true, minWidth: 420, minHeight: 320 },
+  projects: { title: 'Projects', alwaysLight: true, minWidth: 420, minHeight: 320 },
   terminal: { title: TERMINAL_CONFIG.windowTitle, terminalChrome: true, alwaysDark: true, minWidth: 420, minHeight: 280 },
   notes: { title: 'Notes', customChrome: true, alwaysLight: true, minWidth: 360, minHeight: 300 },
   music: { title: 'Music', customChrome: true, alwaysLight: true, minWidth: 460, minHeight: 340 },
@@ -94,6 +97,7 @@ const APP_META = {
 const INITIAL_STATES = {
   finder: { isOpen: false, isMinimized: false, isMaximized: false, zIndex: 1 },
   safari: { isOpen: false, isMinimized: false, isMaximized: false, zIndex: 1 },
+  projects: { isOpen: false, isMinimized: false, isMaximized: false, zIndex: 1 },
   terminal: { isOpen: false, isMinimized: false, isMaximized: false, zIndex: 1 },
   notes: { isOpen: false, isMinimized: false, isMaximized: false, zIndex: 1 },
   music: { isOpen: false, isMinimized: false, isMaximized: false, zIndex: 1 },
@@ -132,22 +136,29 @@ const VALID_APP_IDS = Object.keys(INITIAL_STATES)
 const VALID_DESKTOP_ICON_IDS = new Set(DESKTOP_ICONS.map((item) => item.id))
 
 function parseHashRoute() {
-  if (typeof window === 'undefined') return { appId: null, noteSlug: null }
+  if (typeof window === 'undefined') return { appId: null, noteSlug: null, projectSlug: null }
   const raw = window.location.hash.replace(/^#/, '').trim()
-  if (!raw) return { appId: null, noteSlug: null }
-  if (raw === 'notes' || raw.startsWith('notes/')) {
-    let noteSlug = null
-    if (raw.startsWith('notes/')) {
-      const slice = raw.slice('notes/'.length).trim()
-      try {
-        noteSlug = decodeURIComponent(slice) || null
-      } catch {
-        noteSlug = slice || null
-      }
+  if (!raw) return { appId: null, noteSlug: null, projectSlug: null }
+  const decodeSlug = (slice) => {
+    try {
+      return decodeURIComponent(slice) || null
+    } catch {
+      return slice || null
     }
-    return { appId: 'notes', noteSlug }
   }
-  return VALID_APP_IDS.includes(raw) ? { appId: raw, noteSlug: null } : { appId: null, noteSlug: null }
+  if (raw === 'notes' || raw.startsWith('notes/')) {
+    const noteSlug = raw.startsWith('notes/') ? decodeSlug(raw.slice('notes/'.length).trim()) : null
+    return { appId: 'notes', noteSlug, projectSlug: null }
+  }
+  if (raw === 'projects' || raw.startsWith('projects/')) {
+    const projectSlug = raw.startsWith('projects/')
+      ? decodeSlug(raw.slice('projects/'.length).trim())
+      : null
+    return { appId: 'projects', noteSlug: null, projectSlug }
+  }
+  return VALID_APP_IDS.includes(raw)
+    ? { appId: raw, noteSlug: null, projectSlug: null }
+    : { appId: null, noteSlug: null, projectSlug: null }
 }
 
 function loadSessionState() {
@@ -221,7 +232,13 @@ function App() {
     const firstNote = NOTES_FOLDERS[0]?.notes[0]
     return firstNote ? slugify(firstNote.title) : null
   })
+  const [activeProjectSlug, setActiveProjectSlug] = useState(() =>
+    initialHashRoute.projectSlug ? slugify(initialHashRoute.projectSlug) || null : null
+  )
   const noteRouteNonceRef = useRef(0)
+  const handleSelectProjectSlug = useCallback((slug) => {
+    setActiveProjectSlug(slug ? slugify(slug) || null : null)
+  }, [])
   const [appearance, setAppearance] = useState(() => savedSession?.appearance ?? 'light')
   const [wallpaperMode, setWallpaperMode] = useState(() => savedSession?.wallpaperMode ?? 'night')
   const [brightness, setBrightness] = useState(100)
@@ -346,7 +363,9 @@ function App() {
       const hashTarget =
         focusedApp === 'notes' && activeNoteSlug
           ? `notes/${activeNoteSlug}`
-          : focusedApp
+          : focusedApp === 'projects' && activeProjectSlug
+            ? `projects/${activeProjectSlug}`
+            : focusedApp
       const desiredHash = hashTarget ? `#${hashTarget}` : ''
       if (window.location.hash !== desiredHash) {
         const nextUrl = desiredHash || `${window.location.pathname}${window.location.search}`
@@ -355,12 +374,12 @@ function App() {
     } catch {
       // Ignore restricted history environments
     }
-  }, [activeApp, activeNoteSlug, windows])
+  }, [activeApp, activeNoteSlug, activeProjectSlug, windows])
 
-  // Open & focus valid #<appId> or #notes/<slug> when URL hash changes (safely ignore unknown hashes)
+  // Open & focus valid #<appId>, #notes/<slug>, or #projects/<slug> when URL hash changes (safely ignore unknown hashes)
   useEffect(() => {
     const onHashChange = () => {
-      const { appId, noteSlug } = parseHashRoute()
+      const { appId, noteSlug, projectSlug } = parseHashRoute()
       if (!appId) return
       closeAllOverlays()
       if (appId === 'notes' && noteSlug) {
@@ -373,6 +392,8 @@ function App() {
         noteRouteNonceRef.current += 1
         setRequestedNote({ slug: noteSlug, nonce: noteRouteNonceRef.current })
         setActiveNoteSlug(nextSlug)
+      } else if (appId === 'projects') {
+        setActiveProjectSlug(projectSlug ? slugify(projectSlug) || null : null)
       }
       const nextZ = ++zCounterRef.current
       setWindows((prev) => ({
@@ -532,6 +553,7 @@ function App() {
     (id) => {
       if (!windowsRef.current[id]?.isOpen) return
       if (id === 'notes') setRequestedNote(null)
+      if (id === 'projects') setActiveProjectSlug(null)
       setExitModes((prev) => ({ ...prev, [id]: 'close' }))
       scheduleRaf(() => {
         const cur = windowsRef.current
@@ -724,6 +746,13 @@ function App() {
               setActiveOverlay('spotlight')
             }}
             onShowToast={showToast}
+          />
+        )
+      case 'projects':
+        return (
+          <ProjectsApp
+            activeSlug={activeProjectSlug}
+            onSelectSlug={handleSelectProjectSlug}
           />
         )
       case 'terminal':

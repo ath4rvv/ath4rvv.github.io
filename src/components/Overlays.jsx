@@ -186,7 +186,8 @@ export function SpotlightModal({ open, onClose, onOpenApp }) {
   const catalog = useMemo(() => {
     const apps = [
       { id: 'app-finder', label: 'Finder', sub: 'Application · Files & folders', app: 'finder' },
-      { id: 'app-safari', label: 'Safari', sub: 'Application · Projects & links', app: 'safari' },
+      { id: 'app-safari', label: 'Safari', sub: 'Application · Profiles & links', app: 'safari' },
+      { id: 'app-projects', label: 'Projects', sub: 'Application · Builds & experiments', app: 'projects' },
       { id: 'app-terminal', label: 'Terminal', sub: 'Application · CLI & skills', app: 'terminal' },
       { id: 'app-notes', label: 'Notes', sub: 'Application · Writing & logs', app: 'notes' },
       { id: 'app-music', label: 'Music', sub: 'Application · Albums & playlists', app: 'music' },

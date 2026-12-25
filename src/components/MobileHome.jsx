@@ -1,6 +1,7 @@
 import { BatteryCharging, Dumbbell } from 'lucide-react'
 import {
   SafariIcon,
+  ProjectsIcon,
   TerminalIcon,
   NotesIcon,
   MusicIcon,
@@ -15,6 +16,7 @@ import { SITE_PROFILE, GYM_SPLIT_TITLE, GYM_SPLIT } from '../data/siteData'
 const GRID_APPS = [
   { id: 'finder', label: 'Finder', Icon: FinderIcon },
   { id: 'safari', label: 'Safari', Icon: SafariIcon },
+  { id: 'projects', label: 'Projects', Icon: ProjectsIcon },
   { id: 'terminal', label: 'Terminal', Icon: TerminalIcon },
   { id: 'notes', label: 'Notes', Icon: NotesIcon },
   { id: 'music', label: 'Music', Icon: MusicIcon },
