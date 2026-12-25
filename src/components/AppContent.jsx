@@ -65,6 +65,8 @@ import {
   TERMINAL_SKILLS,
   NOTES_LEDE,
   NOTES_FOLDERS,
+  slugify,
+  findNoteBySlug,
   MUSIC_LEDE,
   MUSIC_ALBUMS,
   REMINDERS_WINDOW_TITLE,
@@ -1272,11 +1274,17 @@ function writeStoredJson(key, value) {
   }
 }
 
-export function NotesApp({ initialNoteId, onOpenApp }) {
+export function NotesApp({ initialNoteId, requestedNote, onActiveNoteChange, onOpenApp, onShowToast }) {
   const chrome = useWindowChrome()
   const folders = NOTES_FOLDERS
-  const [folderId, setFolderId] = useState(() => NOTES_FOLDERS[0]?.id ?? '')
-  const [noteId, setNoteId] = useState(() => initialNoteId ?? NOTES_FOLDERS[0]?.notes[0]?.id ?? '')
+  const [folderId, setFolderId] = useState(() => {
+    const match = requestedNote?.slug ? findNoteBySlug(requestedNote.slug) : null
+    return match?.folderId ?? NOTES_FOLDERS[0]?.id ?? ''
+  })
+  const [noteId, setNoteId] = useState(() => {
+    const match = requestedNote?.slug ? findNoteBySlug(requestedNote.slug) : null
+    return match?.noteId ?? initialNoteId ?? NOTES_FOLDERS[0]?.notes[0]?.id ?? ''
+  })
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [largeType, setLargeType] = useState(false)
@@ -1308,10 +1316,25 @@ export function NotesApp({ initialNoteId, onOpenApp }) {
     return activeFolder.notes.find((n) => n.id === noteId) ?? activeFolder.notes[0] ?? null
   }, [activeFolder.notes, deferredQuery, noteId, visibleNotes])
 
+  useEffect(() => {
+    if (!activeNote) return
+    onActiveNoteChange?.(slugify(activeNote.title))
+  }, [activeNote, onActiveNoteChange])
+
   const handleShare = () => {
     if (!activeNote) return
-    navigator.clipboard?.writeText(`${activeNote.title}\n\n${activeNote.body}`).catch(() => {})
+    const slug = slugify(activeNote.title)
+    const desiredHash = slug ? `#notes/${slug}` : '#notes'
+    try {
+      if (window.location.hash !== desiredHash) {
+        window.history.replaceState(null, '', desiredHash)
+      }
+    } catch {
+      // Ignore restricted history environments
+    }
+    navigator.clipboard?.writeText(window.location.href).catch(() => {})
     setCopiedNote(true)
+    onShowToast?.('Link copied')
     if (noteCopyTimerRef.current) clearTimeout(noteCopyTimerRef.current)
     noteCopyTimerRef.current = setTimeout(() => setCopiedNote(false), 1600)
   }
@@ -1558,8 +1581,8 @@ export function NotesApp({ initialNoteId, onOpenApp }) {
             <button
               type="button"
               onClick={handleShare}
-              title={copiedNote ? 'Copied!' : 'Copy note'}
-              aria-label="Copy note"
+              title={copiedNote ? 'Link copied' : 'Copy link'}
+              aria-label="Copy link"
               className="p-1.5 rounded-md flex items-center justify-center text-black/55 hover:text-black/90 hover:bg-black/[0.05] transition-colors cursor-pointer"
             >
               {copiedNote ? <Check className="h-[15px] w-[15px] text-emerald-500" /> : <Share className="h-[15px] w-[15px]" />}

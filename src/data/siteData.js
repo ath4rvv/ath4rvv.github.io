@@ -30,6 +30,24 @@ export const TERMINAL_SKILLS = profileData.terminal.skills
 export const NOTES_LEDE = profileData.notes.lede
 export const NOTES_FOLDERS = profileData.notes.folders
 
+export function slugify(text) {
+  return String(text ?? '')
+    .toLowerCase()
+    .replace(/['’‘"`]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+export function findNoteBySlug(slug) {
+  const target = String(slug ?? '').trim().toLowerCase()
+  if (!target) return null
+  for (const folder of NOTES_FOLDERS) {
+    const note = folder.notes.find((n) => slugify(n.title) === target)
+    if (note) return { folderId: folder.id, noteId: note.id, note }
+  }
+  return null
+}
+
 export const MUSIC_LEDE = profileData.music.lede
 export const MUSIC_ALBUMS = profileData.music.albums.map((album) => ({
   ...album,

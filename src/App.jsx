@@ -27,6 +27,9 @@ import {
   DESKTOP_ICONS_CONFIG,
   TERMINAL_CONFIG,
   EASTER_EGG_TOASTS,
+  NOTES_FOLDERS,
+  slugify,
+  findNoteBySlug,
 } from './data/siteData'
 
 function clampRectToViewport(r, vw, vh) {
@@ -128,10 +131,23 @@ const SESSION_KEY = 'athrvv-session-v1'
 const VALID_APP_IDS = Object.keys(INITIAL_STATES)
 const VALID_DESKTOP_ICON_IDS = new Set(DESKTOP_ICONS.map((item) => item.id))
 
-function getValidHashApp() {
-  if (typeof window === 'undefined') return null
+function parseHashRoute() {
+  if (typeof window === 'undefined') return { appId: null, noteSlug: null }
   const raw = window.location.hash.replace(/^#/, '').trim()
-  return raw && VALID_APP_IDS.includes(raw) ? raw : null
+  if (!raw) return { appId: null, noteSlug: null }
+  if (raw === 'notes' || raw.startsWith('notes/')) {
+    let noteSlug = null
+    if (raw.startsWith('notes/')) {
+      const slice = raw.slice('notes/'.length).trim()
+      try {
+        noteSlug = decodeURIComponent(slice) || null
+      } catch {
+        noteSlug = slice || null
+      }
+    }
+    return { appId: 'notes', noteSlug }
+  }
+  return VALID_APP_IDS.includes(raw) ? { appId: raw, noteSlug: null } : { appId: null, noteSlug: null }
 }
 
 function loadSessionState() {
@@ -192,7 +208,20 @@ function loadSessionState() {
 
 function App() {
   const [savedSession] = useState(loadSessionState)
-  const [initialHashApp] = useState(getValidHashApp)
+  const [initialHashRoute] = useState(parseHashRoute)
+  const initialHashApp = initialHashRoute.appId
+  const [requestedNote, setRequestedNote] = useState(() =>
+    initialHashRoute.noteSlug ? { slug: initialHashRoute.noteSlug, nonce: 0 } : null
+  )
+  const [activeNoteSlug, setActiveNoteSlug] = useState(() => {
+    if (initialHashRoute.noteSlug) {
+      const match = findNoteBySlug(initialHashRoute.noteSlug)
+      if (match) return slugify(match.note.title)
+    }
+    const firstNote = NOTES_FOLDERS[0]?.notes[0]
+    return firstNote ? slugify(firstNote.title) : null
+  })
+  const noteRouteNonceRef = useRef(0)
   const [appearance, setAppearance] = useState(() => savedSession?.appearance ?? 'light')
   const [wallpaperMode, setWallpaperMode] = useState(() => savedSession?.wallpaperMode ?? 'night')
   const [brightness, setBrightness] = useState(100)
@@ -310,10 +339,14 @@ function App() {
       const topVisible = Object.entries(windows)
         .filter(([, w]) => w.isOpen && !w.isMinimized)
         .sort((a, b) => b[1].zIndex - a[1].zIndex)[0]?.[0] ?? null
-      const hashTarget =
+      const focusedApp =
         activeApp && windows[activeApp]?.isOpen && !windows[activeApp]?.isMinimized
           ? activeApp
           : topVisible
+      const hashTarget =
+        focusedApp === 'notes' && activeNoteSlug
+          ? `notes/${activeNoteSlug}`
+          : focusedApp
       const desiredHash = hashTarget ? `#${hashTarget}` : ''
       if (window.location.hash !== desiredHash) {
         const nextUrl = desiredHash || `${window.location.pathname}${window.location.search}`
@@ -322,14 +355,25 @@ function App() {
     } catch {
       // Ignore restricted history environments
     }
-  }, [activeApp, windows])
+  }, [activeApp, activeNoteSlug, windows])
 
-  // Open & focus valid #<appId> when URL hash changes (safely ignore unknown hashes)
+  // Open & focus valid #<appId> or #notes/<slug> when URL hash changes (safely ignore unknown hashes)
   useEffect(() => {
     const onHashChange = () => {
-      const appId = getValidHashApp()
+      const { appId, noteSlug } = parseHashRoute()
       if (!appId) return
       closeAllOverlays()
+      if (appId === 'notes' && noteSlug) {
+        const match = findNoteBySlug(noteSlug)
+        const nextSlug = match
+          ? slugify(match.note.title)
+          : NOTES_FOLDERS[0]?.notes[0]
+            ? slugify(NOTES_FOLDERS[0].notes[0].title)
+            : null
+        noteRouteNonceRef.current += 1
+        setRequestedNote({ slug: noteSlug, nonce: noteRouteNonceRef.current })
+        setActiveNoteSlug(nextSlug)
+      }
       const nextZ = ++zCounterRef.current
       setWindows((prev) => ({
         ...prev,
@@ -487,6 +531,7 @@ function App() {
   const handleCloseApp = useCallback(
     (id) => {
       if (!windowsRef.current[id]?.isOpen) return
+      if (id === 'notes') setRequestedNote(null)
       setExitModes((prev) => ({ ...prev, [id]: 'close' }))
       scheduleRaf(() => {
         const cur = windowsRef.current
@@ -678,7 +723,15 @@ function App() {
           />
         )
       case 'notes':
-        return <NotesApp onOpenApp={handleOpenApp} />
+        return (
+          <NotesApp
+            key={requestedNote ? `route-${requestedNote.nonce}` : 'notes-default'}
+            requestedNote={requestedNote}
+            onActiveNoteChange={setActiveNoteSlug}
+            onOpenApp={handleOpenApp}
+            onShowToast={showToast}
+          />
+        )
       case 'music':
         return <MusicApp />
       case 'reminders':
