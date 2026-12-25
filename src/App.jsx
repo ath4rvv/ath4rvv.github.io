@@ -79,7 +79,7 @@ function computeInitialRects(vw, vh) {
 
 const APP_META = {
   finder: { title: 'Finder', customChrome: true, minWidth: 520, minHeight: 340 },
-  safari: { title: 'Safari', customChrome: true, alwaysLight: true, minWidth: 420, minHeight: 320 },
+  safari: { title: 'Safari', customChrome: true, minWidth: 420, minHeight: 320 },
   terminal: { title: TERMINAL_CONFIG.windowTitle, terminalChrome: true, alwaysDark: true, minWidth: 420, minHeight: 280 },
   notes: { title: 'Notes', customChrome: true, alwaysLight: true, minWidth: 360, minHeight: 300 },
   music: { title: 'Music', customChrome: true, alwaysLight: true, minWidth: 460, minHeight: 340 },
@@ -711,7 +711,21 @@ function App() {
           />
         )
       case 'safari':
-        return <SafariApp onShowToast={showToast} />
+        return (
+          <SafariApp
+            isFocused={
+              activeApp === 'safari' &&
+              Boolean(windows.safari?.isOpen && !windows.safari?.isMinimized) &&
+              !activeOverlay
+            }
+            onOpenSpotlight={() => {
+              setDesktopMenu(null)
+              setCtxSubmenu(null)
+              setActiveOverlay('spotlight')
+            }}
+            onShowToast={showToast}
+          />
+        )
       case 'terminal':
         return (
           <TerminalApp

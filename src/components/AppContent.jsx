@@ -1,4 +1,5 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
   ChevronLeft,
   ChevronRight,
@@ -9,6 +10,8 @@ import {
   Download,
   HardDrive,
   ExternalLink,
+  ArrowUpRight,
+  Copy,
   Lock,
   Check,
   Disc3,
@@ -395,44 +398,140 @@ export function FinderApp({ isDark, onOpenApp, onOpenSpotlight, onShowToast, ini
 /*     Safari (Unified 44px Toolbar + Tab Bar + Profiles / Where to find me)  */
 /* -------------------------------------------------------------------------- */
 
-export function SafariApp({ onShowToast }) {
+const SAFARI_BRAND_GLOW = {
+  github:
+    'bg-[radial-gradient(circle_at_85%_15%,rgba(100,116,139,0.2),transparent_62%)] dark:bg-[radial-gradient(circle_at_85%_15%,rgba(148,163,184,0.22),transparent_62%)]',
+  linkedin:
+    'bg-[radial-gradient(circle_at_85%_15%,rgba(10,102,194,0.2),transparent_62%)] dark:bg-[radial-gradient(circle_at_85%_15%,rgba(56,152,255,0.24),transparent_62%)]',
+  x:
+    'bg-[radial-gradient(circle_at_85%_15%,rgba(24,24,27,0.12),transparent_62%)] dark:bg-[radial-gradient(circle_at_85%_15%,rgba(244,244,245,0.16),transparent_62%)]',
+  instagram:
+    'bg-[radial-gradient(circle_at_85%_15%,rgba(225,48,108,0.18),rgba(247,119,55,0.08)_42%,transparent_72%)] dark:bg-[radial-gradient(circle_at_85%_15%,rgba(225,48,108,0.24),rgba(247,119,55,0.12)_42%,transparent_72%)]',
+}
+
+const SAFARI_PINNED_NOTE_SLUG = 'building-a-study-tracker-that-doesnt-actually-suck'
+const SAFARI_TILE_SPRING = { type: 'spring', stiffness: 460, damping: 32, mass: 0.7 }
+
+export function SafariApp({ isFocused = false, onOpenSpotlight, onShowToast }) {
   const chrome = useWindowChrome()
   const [refreshTick, setRefreshTick] = useState(0)
   const [copiedUrl, setCopiedUrl] = useState(false)
+  const [copiedEmail, setCopiedEmail] = useState(false)
   const copyTimerRef = useRef(null)
+  const emailCopyTimerRef = useRef(null)
+
+  const readingListMatch = useMemo(() => {
+    const exact = findNoteBySlug(SAFARI_PINNED_NOTE_SLUG)
+    if (exact) return exact
+    const fallbackNote = NOTES_FOLDERS[0]?.notes[0]
+    if (!fallbackNote) return null
+    return { folderId: NOTES_FOLDERS[0].id, noteId: fallbackNote.id, note: fallbackNote }
+  }, [])
+
+  const readingListHref = readingListMatch
+    ? `#notes/${slugify(readingListMatch.note.title)}`
+    : '#notes'
 
   useEffect(() => {
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+      if (emailCopyTimerRef.current) clearTimeout(emailCopyTimerRef.current)
     }
   }, [])
 
-  const handleCopyUrl = () => {
+  const handleCopyUrl = useCallback(() => {
     navigator.clipboard?.writeText(SITE_PROFILE.domainUrl).catch(() => {})
     setCopiedUrl(true)
     onShowToast?.(`Copied ${SAFARI_URL_LABEL}`)
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
     copyTimerRef.current = setTimeout(() => setCopiedUrl(false), 1600)
-  }
+  }, [onShowToast])
+
+  const handleCopyEmail = useCallback(() => {
+    navigator.clipboard?.writeText(SITE_PROFILE.email).catch(() => {})
+    setCopiedEmail(true)
+    onShowToast?.(`Copied ${SITE_PROFILE.email}`)
+    if (emailCopyTimerRef.current) clearTimeout(emailCopyTimerRef.current)
+    emailCopyTimerRef.current = setTimeout(() => setCopiedEmail(false), 1800)
+  }, [onShowToast])
+
+  // Keyboard shortcuts: 1-4 (open profiles) & C (copy email) strictly while Safari is focused & overlays are closed
+  useEffect(() => {
+    if (!isFocused) return
+    const onKeyDown = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
+      const target = e.target
+      const tag = target?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
+        return
+      }
+      if (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4') {
+        const idx = Number(e.key) - 1
+        const site = SAFARI_BOOKMARKS[idx]
+        if (!site) return
+        e.preventDefault()
+        window.open(site.url, '_blank', 'noopener,noreferrer')
+        onShowToast?.(`Opening ${site.name}…`)
+      } else if (e.key.toLowerCase() === 'c') {
+        e.preventDefault()
+        handleCopyEmail()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [handleCopyEmail, isFocused, onShowToast])
+
+  const handleCardPointerMove = useCallback((e) => {
+    if (e.pointerType !== 'mouse') return
+    const rect = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`)
+    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`)
+  }, [])
+
+  const primaryProfile = SAFARI_BOOKMARKS[0] ?? null
+  const secondaryProfiles = SAFARI_BOOKMARKS.slice(1, 4)
+
+  const surfaceTileClass =
+    'group relative overflow-hidden rounded-[18px] border border-black/[0.075] dark:border-white/[0.08] bg-white dark:bg-[#141417] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(0,0,0,0.03),0_8px_24px_-12px_rgba(0,0,0,0.08)] dark:shadow-[0_0_0_1px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.06)] transition-[border-color,box-shadow,background-color] duration-200 hover:border-black/[0.13] dark:hover:border-white/[0.15] hover:bg-white dark:hover:bg-[#18181c] hover:shadow-[inset_0_1px_0_rgba(255,255,255,1),0_2px_6px_rgba(0,0,0,0.04),0_14px_30px_-12px_rgba(0,0,0,0.12)] dark:hover:shadow-[0_0_0_1px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007aff]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f5f5f7] dark:focus-visible:ring-[#3898ff]/80 dark:focus-visible:ring-offset-[#0b0b0d] touch-manipulation'
+
+  const cursorSpotlightClass =
+    'pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-[radial-gradient(280px_circle_at_var(--mx,50%)_var(--my,50%),rgba(0,0,0,0.028),transparent_65%)] dark:bg-[radial-gradient(280px_circle_at_var(--mx,50%)_var(--my,50%),rgba(255,255,255,0.055),transparent_65%)]'
+
+  const keycapClass =
+    'inline-flex items-center justify-center rounded-[5px] border border-black/[0.12] border-b-black/[0.22] dark:border-white/[0.14] dark:border-b-white/[0.26] bg-gradient-to-b from-white to-[#f1f1f4] dark:from-white/[0.11] dark:to-white/[0.05] font-mono-os text-[10px] font-medium leading-none text-[#4b4b52] dark:text-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_1px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_1px_2px_rgba(0,0,0,0.5)]'
+
+  const focusBtnClass =
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007aff]/70 dark:focus-visible:ring-[#3898ff]/80 touch-manipulation'
+
+  const cardEnter = (index) => ({
+    initial: { opacity: 0, y: 6 },
+    animate: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        opacity: { duration: 0.22, delay: index * 0.03, ease: [0.22, 1, 0.36, 1] },
+        y: { ...SAFARI_TILE_SPRING, delay: index * 0.03 },
+      },
+    },
+  })
 
   return (
     <div
-      className="h-full flex flex-col"
-      style={{ background: 'var(--win-bg)', color: 'var(--win-fg)' }}
+      className="h-full w-full min-w-0 flex flex-col overflow-hidden bg-[#f5f5f7] dark:bg-[#0b0b0d] text-[#1d1d1f] dark:text-[#f5f5f7]"
     >
       {/* Unified 44px macOS Safari Toolbar */}
       <div
         onPointerDown={chrome?.onDragStart}
         onDoubleClick={chrome?.onDoubleClick}
         style={{ background: 'var(--win-bar)' }}
-        className={`os-win-topbar os-hairline-b h-[44px] px-4 flex items-center gap-2.5 shrink-0 select-none ${
+        className={`os-win-topbar os-hairline-b h-[44px] px-3 sm:px-4 flex items-center gap-2 sm:gap-2.5 shrink-0 select-none ${
           chrome?.isMaximized || chrome?.isPhone ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
         }`}
       >
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {chrome?.trafficLights}
           <div
-            className="flex items-center gap-0.5"
+            className="hidden sm:flex items-center gap-0.5"
             onPointerDown={(e) => e.stopPropagation()}
             onDoubleClick={(e) => e.stopPropagation()}
           >
@@ -440,9 +539,9 @@ export function SafariApp({ onShowToast }) {
               type="button"
               aria-label="Sidebar"
               title="Bookmarks"
-              className="h-7 w-7 rounded-md flex items-center justify-center opacity-55 hover:opacity-100 hover:bg-black/6 dark:hover:bg-white/10 cursor-pointer"
+              className={`h-7 w-7 rounded-md flex items-center justify-center opacity-60 hover:opacity-100 hover:bg-black/6 dark:hover:bg-white/10 cursor-pointer ${focusBtnClass}`}
             >
-              <PanelLeft className="h-[15px] w-[15px]" strokeWidth={1.8} />
+              <PanelLeft className="h-[15px] w-[15px]" strokeWidth={1.8} aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -450,7 +549,7 @@ export function SafariApp({ onShowToast }) {
               aria-label="Back"
               className="h-7 w-6 rounded-md flex items-center justify-center opacity-28 cursor-default"
             >
-              <ChevronLeft className="h-4 w-4" strokeWidth={2} />
+              <ChevronLeft className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -458,37 +557,48 @@ export function SafariApp({ onShowToast }) {
               aria-label="Forward"
               className="h-7 w-6 rounded-md flex items-center justify-center opacity-25 cursor-default"
             >
-              <ChevronRight className="h-4 w-4" strokeWidth={2} />
+              <ChevronRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        {/* Wide centered search/URL pill */}
+        {/* Wide centered URL pill */}
         <div
           onPointerDown={(e) => e.stopPropagation()}
-          className="flex-1 max-w-[520px] mx-auto h-[26px] px-3 rounded-[8px] flex items-center justify-center gap-1.5 text-[12px] shadow-[0_0_0_0.5px_var(--win-sep)]"
+          className="flex-1 min-w-0 max-w-[500px] mx-auto h-[26px] px-2.5 sm:px-3 rounded-[8px] flex items-center justify-center gap-1.5 text-[12px] shadow-[0_0_0_0.5px_var(--win-sep)]"
           style={{ background: 'var(--fill)', color: 'var(--win-sec)' }}
         >
-          <Lock className="h-3 w-3 opacity-55 shrink-0" />
-          <span className="truncate font-medium">{SAFARI_URL_LABEL}</span>
+          <Lock className="h-3 w-3 opacity-60 shrink-0" aria-hidden="true" />
+          <span className="truncate font-medium font-sans tracking-[-0.01em]">{SAFARI_URL_LABEL}</span>
         </div>
 
         <div
-          className="flex items-center gap-0.5 shrink-0"
+          className="flex items-center gap-0.5 sm:gap-1 shrink-0"
           onPointerDown={(e) => e.stopPropagation()}
           onDoubleClick={(e) => e.stopPropagation()}
         >
           <button
             type="button"
+            onClick={() => onOpenSpotlight?.()}
+            aria-label="Open Spotlight Search"
+            title="Search (⌘K)"
+            className={`h-[26px] px-2 rounded-[7px] flex items-center gap-1.5 border border-black/[0.09] dark:border-white/[0.12] bg-black/[0.03] dark:bg-white/[0.055] hover:bg-black/[0.065] dark:hover:bg-white/[0.1] text-[11.5px] opacity-85 hover:opacity-100 transition-colors cursor-pointer ${focusBtnClass}`}
+          >
+            <Search className="h-3 w-3 shrink-0" strokeWidth={2.2} aria-hidden="true" />
+            <kbd className={`hidden sm:inline-flex h-[16px] px-1 ${keycapClass}`}>⌘K</kbd>
+          </button>
+          <button
+            type="button"
             onClick={() => setRefreshTick((t) => t + 1)}
             aria-label="Reload"
             title="Reload"
-            className="h-7 w-7 rounded-md flex items-center justify-center hover:bg-black/6 dark:hover:bg-white/10 opacity-65 hover:opacity-100 cursor-pointer"
+            className={`h-7 w-7 rounded-md flex items-center justify-center hover:bg-black/6 dark:hover:bg-white/10 opacity-70 hover:opacity-100 cursor-pointer ${focusBtnClass}`}
           >
             <RotateCw
               className={`h-3.5 w-3.5 transition-transform duration-300 ${
                 refreshTick % 2 === 1 ? 'rotate-180' : ''
               }`}
+              aria-hidden="true"
             />
           </button>
           <button
@@ -496,18 +606,22 @@ export function SafariApp({ onShowToast }) {
             onClick={handleCopyUrl}
             aria-label="Share link"
             title={copiedUrl ? `Copied ${SAFARI_URL_LABEL}` : 'Copy link'}
-            className="h-7 w-7 rounded-md flex items-center justify-center hover:bg-black/6 dark:hover:bg-white/10 opacity-65 hover:opacity-100 cursor-pointer"
+            className={`h-7 w-7 rounded-md flex items-center justify-center hover:bg-black/6 dark:hover:bg-white/10 opacity-70 hover:opacity-100 cursor-pointer ${focusBtnClass}`}
           >
-            {copiedUrl ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Share className="h-3.5 w-3.5" />}
+            {copiedUrl ? (
+              <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+            ) : (
+              <Share className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
           </button>
           <button
             type="button"
             onClick={handleCopyUrl}
             aria-label="New tab"
             title="New Tab"
-            className="h-7 w-7 rounded-md flex items-center justify-center hover:bg-black/6 dark:hover:bg-white/10 opacity-65 hover:opacity-100 cursor-pointer"
+            className={`hidden sm:flex h-7 w-7 rounded-md items-center justify-center hover:bg-black/6 dark:hover:bg-white/10 opacity-70 hover:opacity-100 cursor-pointer ${focusBtnClass}`}
           >
-            <Plus className="h-4 w-4" strokeWidth={1.8} />
+            <Plus className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -518,10 +632,10 @@ export function SafariApp({ onShowToast }) {
         style={{ background: 'var(--win-bar)' }}
       >
         <div
-          className="flex-1 min-w-[116px] h-[22px] px-2.5 rounded-[6px] flex items-center justify-center gap-1.5 text-[11.5px] font-semibold shadow-[0_1px_2px_rgba(0,0,0,0.08),0_0_0_0.5px_var(--win-sep)] shrink-0"
+          className="flex-1 min-w-[116px] h-[22px] px-2.5 rounded-[6px] flex items-center justify-center gap-1.5 text-[11.5px] font-semibold font-sans tracking-[-0.01em] shadow-[0_1px_2px_rgba(0,0,0,0.08),0_0_0_0.5px_var(--win-sep)] shrink-0"
           style={{ background: 'var(--win-bg)', color: 'var(--win-fg)' }}
         >
-          <Star className="h-3 w-3 opacity-70 shrink-0" strokeWidth={2} />
+          <Star className="h-3 w-3 opacity-70 shrink-0" strokeWidth={2} aria-hidden="true" />
           <span className="truncate">Start Page</span>
         </div>
 
@@ -531,10 +645,10 @@ export function SafariApp({ onShowToast }) {
             href={site.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 min-w-[92px] h-[22px] px-2.5 rounded-[6px] flex items-center justify-center gap-1.5 text-[11.5px] font-medium opacity-70 hover:opacity-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors shrink-0"
+            className={`flex-1 min-w-[92px] h-[22px] px-2.5 rounded-[6px] flex items-center justify-center gap-1.5 text-[11.5px] font-medium font-sans tracking-[-0.01em] opacity-75 hover:opacity-100 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors shrink-0 ${focusBtnClass}`}
             style={{ color: 'var(--win-fg)' }}
           >
-            <span className="w-[14px] h-[14px] shrink-0 flex items-center justify-center">
+            <span className="w-[14px] h-[14px] shrink-0 flex items-center justify-center" aria-hidden="true">
               <SocialBrandIcon id={site.id} className="w-full h-full" />
             </span>
             <span className="truncate">{site.name}</span>
@@ -542,74 +656,256 @@ export function SafariApp({ onShowToast }) {
         ))}
       </div>
 
-      {/* Start Page Content (Pure #ffffff Light / #1e1e22 Dark) */}
-      <div className="flex-1 overflow-auto px-7 sm:px-10 py-8 os-scroll">
-        <div className="max-w-[760px] mx-auto space-y-7">
-          <div>
-            <h2 className="text-[24px] font-bold tracking-tight leading-tight">Profiles</h2>
-            <p className="font-editorial text-[20px] mt-0.5 leading-snug" style={{ color: 'var(--win-sec)' }}>
-              {SAFARI_LEDE}
-            </p>
-          </div>
-
-          {/* Favourites — clean left-aligned 64×64px official brand squircles */}
-          <section className="space-y-3">
-            <h3 className="text-[15px] font-bold tracking-tight">Favourites</h3>
-            <div className="flex flex-wrap items-start gap-6">
-              {SAFARI_BOOKMARKS.map((site) => (
-                <a
-                  key={site.id}
-                  href={site.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group w-[72px] flex flex-col items-center text-center transition-transform duration-150 hover:-translate-y-0.5 cursor-pointer"
-                >
-                  <div className="w-[64px] h-[64px]">
-                    <SocialBrandIcon id={site.id} className="w-full h-full" />
-                  </div>
-                  <span className="mt-2 text-[12px] font-medium leading-tight truncate max-w-full">
-                    {site.name}
-                  </span>
-                </a>
-              ))}
+      {/* Layered Sequoia Start Page Canvas (Apple/Linear tonal restraint + editorial Bento grid) */}
+      <div className="relative flex-1 min-h-0 overflow-y-auto overflow-x-hidden os-scroll bg-[radial-gradient(ellipse_70%_45%_at_50%_-10%,rgba(255,255,255,0.8),transparent_65%)] dark:bg-[radial-gradient(ellipse_65%_42%_at_50%_-12%,rgba(255,255,255,0.04),transparent_65%)]">
+        <div className="max-w-[820px] mx-auto px-4 sm:px-8 py-5 sm:py-6 space-y-4 sm:space-y-5 w-full min-w-0">
+          {/* Editorial Heading */}
+          <header className="flex items-baseline justify-between gap-4 min-w-0">
+            <div className="min-w-0">
+              <h2 className="text-[28px] sm:text-[31px] font-bold tracking-[-0.032em] leading-[1.06] text-[#1d1d1f] dark:text-[#f5f5f7] antialiased [text-wrap:balance]">
+                Profiles
+              </h2>
+              <p className="font-editorial text-[19px] sm:text-[21px] leading-[1.3] mt-0.5 text-[#525252] dark:text-neutral-400">
+                {SAFARI_LEDE}
+              </p>
             </div>
-          </section>
+            <div className="hidden sm:inline-flex items-center gap-1.5 font-sans text-[11.5px] font-medium tracking-[-0.005em] antialiased text-[#525252] dark:text-neutral-400 shrink-0 select-none">
+              <kbd className={`h-[19px] px-1.5 ${keycapClass}`}>1–4</kbd>
+              <span>open</span>
+              <span className="text-[#5c5c63]/60 dark:text-neutral-500 mx-0.5" aria-hidden="true">·</span>
+              <kbd className={`h-[19px] min-w-[19px] px-1 ${keycapClass}`}>C</kbd>
+              <span>email</span>
+            </div>
+          </header>
 
-          {/* Where to find me — sleek stacked rounded list cards */}
-          <section className="space-y-2.5">
-            <h3 className="text-[15px] font-bold tracking-tight">Where to find me</h3>
-            <div className="space-y-2">
-              {SAFARI_BOOKMARKS.map((site) => (
-                <a
-                  key={`card-${site.id}`}
-                  href={site.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ background: 'var(--win-card)' }}
-                  className="group w-full px-3.5 py-2.5 rounded-[12px] shadow-[0_0_0_0.5px_var(--win-sep)] hover:shadow-[0_4px_14px_rgba(0,0,0,0.08),0_0_0_0.5px_var(--win-sep)] hover:-translate-y-[1px] transition-all flex items-center gap-3.5 cursor-pointer"
+          {/* Asymmetric Editorial Bento Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 w-full min-w-0">
+            {/* Row 1 Left: Identity / Status Tile (7 cols) — balanced content density eliminates vertical void */}
+            <motion.div
+              {...cardEnter(0)}
+              onPointerMove={handleCardPointerMove}
+              className={`sm:col-span-7 p-5 flex flex-col justify-between gap-4 min-w-0 ${surfaceTileClass}`}
+            >
+              <div aria-hidden="true" className={cursorSpotlightClass} />
+              <div className="relative space-y-3 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 min-w-0">
+                  <div className="font-wordmark text-[28px] tracking-[-0.045em] leading-none text-[#1d1d1f] dark:text-white">
+                    {SITE_PROFILE.brand}
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-black/[0.08] dark:border-white/[0.09] bg-black/[0.03] dark:bg-white/[0.045] font-sans text-[11.5px] font-medium tracking-[-0.005em] antialiased text-[#2c2c2e] dark:text-neutral-200 shrink-0 whitespace-nowrap">
+                    <span
+                      aria-hidden="true"
+                      className="h-[6px] w-[6px] rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.65)]"
+                    />
+                    <span>Currently: JEE mode</span>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 min-w-0">
+                  <p className="font-sans text-[14px] font-medium leading-[1.4] tracking-[-0.014em] antialiased text-[#1d1d1f] dark:text-[#f4f4f5]">
+                    {SITE_PROFILE.tagline}
+                  </p>
+                  <p className="font-sans text-[13px] leading-[1.52] tracking-[-0.006em] antialiased text-[#52525b] dark:text-[#a1a1aa] max-w-[46ch]">
+                    {SITE_PROFILE.bio}
+                  </p>
+                </div>
+              </div>
+
+              <div className="relative pt-3 border-t border-black/[0.065] dark:border-white/[0.085] flex flex-wrap items-center justify-between gap-2.5 min-w-0">
+                <motion.button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  whileHover={{ y: -0.5 }}
+                  whileTap={{ scale: 0.975 }}
+                  transition={SAFARI_TILE_SPRING}
+                  title="Copy email (C)"
+                  aria-label={copiedEmail ? 'Email copied to clipboard' : `Copy email address ${SITE_PROFILE.email}`}
+                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border font-sans text-[13px] font-medium tracking-[-0.01em] antialiased transition-colors duration-150 cursor-pointer min-w-0 max-w-full ${focusBtnClass} ${
+                    copiedEmail
+                      ? 'border-emerald-600/30 dark:border-emerald-400/35 bg-emerald-500/[0.1] dark:bg-emerald-400/[0.14] text-[#047857] dark:text-emerald-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] dark:shadow-none'
+                      : 'border-black/[0.09] dark:border-white/[0.12] bg-black/[0.035] dark:bg-white/[0.06] text-[#1d1d1f] dark:text-[#f5f5f7] shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_1px_2px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.3)] hover:bg-black/[0.06] dark:hover:bg-white/[0.11] hover:border-black/[0.15] dark:hover:border-white/[0.2]'
+                  }`}
                 >
-                  <div className="w-[40px] h-[40px] shrink-0">
-                    <SocialBrandIcon id={site.id} className="w-full h-full" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[13.5px] font-semibold leading-tight flex items-center gap-1">
-                      <span>{site.name}</span>
-                      <ExternalLink className="h-3 w-3 opacity-0 group-hover:opacity-55 transition-opacity" />
-                    </div>
-                    <div className="text-[12px] truncate mt-0.5" style={{ color: 'var(--win-sec)' }}>
-                      {site.description}
-                    </div>
-                  </div>
-                  <span
-                    className="hidden sm:inline text-[11.5px] font-medium shrink-0"
-                    style={{ color: 'var(--win-sec)' }}
+                  <AnimatePresence mode="wait" initial={false}>
+                    {copiedEmail ? (
+                      <motion.span
+                        key="copied"
+                        initial={{ opacity: 0, y: 3, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -3, scale: 0.96 }}
+                        transition={{ duration: 0.14 }}
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap"
+                      >
+                        <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2.4} aria-hidden="true" />
+                        <span>Copied</span>
+                      </motion.span>
+                    ) : (
+                      <motion.span
+                        key="email"
+                        initial={{ opacity: 0, y: 3, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -3, scale: 0.96 }}
+                        transition={{ duration: 0.14 }}
+                        className="inline-flex items-center gap-1.5 min-w-0"
+                      >
+                        <Copy className="h-3.5 w-3.5 shrink-0 text-[#5c5c63] dark:text-neutral-400" strokeWidth={1.9} aria-hidden="true" />
+                        <span className="truncate">{SITE_PROFILE.email}</span>
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </motion.button>
+                <span className="sr-only" aria-live="polite">
+                  {copiedEmail ? 'Email address copied to clipboard' : ''}
+                </span>
+                <span className="font-sans text-[12px] font-medium tracking-[-0.01em] antialiased text-[#5c5c63] dark:text-neutral-400 shrink-0">
+                  {SITE_PROFILE.locationFooter}
+                </span>
+              </div>
+            </motion.div>
+
+            {/* Row 1 Right: Primary Featured Social Tile — GitHub (5 cols) */}
+            {primaryProfile && (
+              <motion.a
+                href={primaryProfile.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onPointerMove={handleCardPointerMove}
+                {...cardEnter(1)}
+                whileHover={{ y: -2, transition: SAFARI_TILE_SPRING }}
+                whileTap={{ scale: 0.985, transition: SAFARI_TILE_SPRING }}
+                className={`sm:col-span-5 p-5 flex flex-col justify-between gap-4 min-w-0 cursor-pointer ${surfaceTileClass}`}
+              >
+                <div aria-hidden="true" className={cursorSpotlightClass} />
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
+                    SAFARI_BRAND_GLOW[primaryProfile.id] ?? ''
+                  }`}
+                />
+                <div className="relative flex items-start justify-between gap-3">
+                  <div
+                    aria-hidden="true"
+                    className="w-[44px] h-[44px] shrink-0 transition-transform duration-200 ease-out group-hover:scale-[1.04]"
                   >
+                    <SocialBrandIcon id={primaryProfile.id} className="w-full h-full" />
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <kbd className={`hidden sm:inline-flex h-[19px] min-w-[19px] px-1 ${keycapClass}`}>
+                      1
+                    </kbd>
+                    <ArrowUpRight
+                      className="h-[15px] w-[15px] text-[#636369] dark:text-[#9a9aa3] transition-[transform,color] duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1d1d1f] dark:group-hover:text-white"
+                      strokeWidth={1.85}
+                      aria-hidden="true"
+                    />
+                  </div>
+                </div>
+                <div className="relative min-w-0">
+                  <div className="font-sans text-[15px] font-semibold tracking-[-0.015em] leading-tight text-[#1d1d1f] dark:text-[#f5f5f7] antialiased truncate">
+                    {primaryProfile.name}
+                  </div>
+                  <div className="font-sans text-[12.5px] font-normal tracking-[-0.01em] antialiased text-[#5c5c63] dark:text-neutral-400 truncate mt-0.5">
+                    {primaryProfile.subtitle}
+                  </div>
+                  <p className="font-sans text-[13px] leading-[1.45] tracking-[-0.005em] antialiased text-[#424245] dark:text-neutral-300 mt-2.5">
+                    {primaryProfile.description}
+                  </p>
+                </div>
+              </motion.a>
+            )}
+
+            {/* Row 2: 3 Remaining Social Profile Tiles (4 cols each on desktop) */}
+            {secondaryProfiles.map((site, idx) => (
+              <motion.a
+                key={site.id}
+                href={site.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onPointerMove={handleCardPointerMove}
+                {...cardEnter(idx + 2)}
+                whileHover={{ y: -2, transition: SAFARI_TILE_SPRING }}
+                whileTap={{ scale: 0.985, transition: SAFARI_TILE_SPRING }}
+                className={`sm:col-span-4 p-5 flex flex-col justify-between gap-4 min-w-0 cursor-pointer ${surfaceTileClass}`}
+              >
+                <div aria-hidden="true" className={cursorSpotlightClass} />
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
+                    SAFARI_BRAND_GLOW[site.id] ?? ''
+                  }`}
+                />
+                <div className="relative flex items-start justify-between gap-2">
+                  <div
+                    aria-hidden="true"
+                    className="w-[40px] h-[40px] shrink-0 transition-transform duration-200 ease-out group-hover:scale-[1.05]"
+                  >
+                    <SocialBrandIcon id={site.id} className="w-full h-full" />
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <kbd className={`hidden sm:inline-flex h-[19px] min-w-[19px] px-1 ${keycapClass}`}>
+                      {idx + 2}
+                    </kbd>
+                    <ArrowUpRight
+                      className="h-[15px] w-[15px] text-[#636369] dark:text-[#9a9aa3] transition-[transform,color] duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1d1d1f] dark:group-hover:text-white"
+                      strokeWidth={1.85}
+                      aria-hidden="true"
+                    />
+                  </div>
+                </div>
+                <div className="relative min-w-0">
+                  <div className="font-sans text-[15px] font-semibold tracking-[-0.015em] leading-tight text-[#1d1d1f] dark:text-[#f5f5f7] antialiased truncate">
+                    {site.name}
+                  </div>
+                  <div className="font-sans text-[12.5px] font-normal tracking-[-0.01em] antialiased text-[#5c5c63] dark:text-neutral-400 truncate mt-0.5">
                     {site.subtitle}
-                  </span>
-                </a>
-              ))}
-            </div>
-          </section>
+                  </div>
+                  <p className="font-sans text-[13px] leading-[1.45] tracking-[-0.005em] antialiased text-[#424245] dark:text-neutral-300 mt-2.5">
+                    {site.description}
+                  </p>
+                </div>
+              </motion.a>
+            ))}
+
+            {/* Row 3: Pinned Reading List Tile (Safari-style deep link to Notes essay) */}
+            {readingListMatch && (
+              <motion.a
+                href={readingListHref}
+                onPointerMove={handleCardPointerMove}
+                {...cardEnter(5)}
+                whileHover={{ y: -2, transition: SAFARI_TILE_SPRING }}
+                whileTap={{ scale: 0.988, transition: SAFARI_TILE_SPRING }}
+                className={`sm:col-span-12 px-5 py-4 flex items-center gap-4 min-w-0 cursor-pointer ${surfaceTileClass}`}
+              >
+                <div aria-hidden="true" className={cursorSpotlightClass} />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-[radial-gradient(circle_at_6%_50%,rgba(217,119,6,0.13),transparent_48%)] dark:bg-[radial-gradient(circle_at_6%_50%,rgba(251,191,36,0.13),transparent_48%)]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="relative w-[42px] h-[42px] rounded-[11px] shrink-0 flex items-center justify-center border border-amber-500/25 dark:border-amber-400/25 bg-gradient-to-b from-amber-50 to-amber-100/90 dark:from-amber-400/22 dark:to-amber-600/12 text-[#92400e] dark:text-amber-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.88),0_2px_6px_rgba(217,119,6,0.12)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_2px_8px_rgba(0,0,0,0.3)] transition-transform duration-200 ease-out group-hover:scale-[1.04]"
+                >
+                  <BookOpen className="h-[19px] w-[19px]" strokeWidth={1.85} />
+                </div>
+                <div className="relative min-w-0 flex-1">
+                  <div className="font-sans text-[11.5px] font-medium tracking-[-0.005em] antialiased text-[#5c5c63] dark:text-neutral-400 truncate">
+                    Reading List · {readingListMatch.note.date}
+                  </div>
+                  <div className="font-sans text-[14.5px] font-semibold tracking-[-0.015em] leading-snug text-[#1d1d1f] dark:text-[#f5f5f7] antialiased truncate mt-0.5">
+                    {readingListMatch.note.title}
+                  </div>
+                  <div className="font-sans text-[12.5px] leading-[1.4] tracking-[-0.005em] antialiased text-[#424245] dark:text-neutral-300 truncate mt-0.5">
+                    {readingListMatch.note.subtitle}
+                  </div>
+                </div>
+                <ArrowUpRight
+                  className="relative h-[15px] w-[15px] shrink-0 text-[#636369] dark:text-[#9a9aa3] transition-[transform,color] duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1d1d1f] dark:group-hover:text-white"
+                  strokeWidth={1.85}
+                  aria-hidden="true"
+                />
+              </motion.a>
+            )}
+          </div>
         </div>
       </div>
     </div>
