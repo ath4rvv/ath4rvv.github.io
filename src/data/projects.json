@@ -1,0 +1,94 @@
+{
+  "lede": "things i built and actually use.",
+  "items": [
+    {
+      "id": "jee-study-lab",
+      "slug": "jee-study-lab",
+      "title": "JEE Study Lab",
+      "summary": "zero-framework study workspace where tasks, timers, syllabus, and mocks stay in sync.",
+      "tagline": "one browser workspace instead of a Notion maze plus three timer apps.",
+      "status": "shipped",
+      "statusLabel": "Shipped",
+      "year": "2026",
+      "category": "workspace",
+      "icon": "layers",
+      "previewKind": "study-lab",
+      "overview": "i built this because generic to-do lists don't know what a syllabus is, and timers don't care if you finished the chapter. it runs locally with plain html, css, and vanilla js — no frameworks, no backend, no account wall. checking off a lecture moves chapter progress, focus sessions derive streaks from real timestamps, and mock scores plot straight onto a hand-drawn svg chart.",
+      "stack": ["HTML", "CSS", "Vanilla JS", "Shadow DOM", "localStorage", "Canvas API"],
+      "specs": [
+        { "id": "isolation", "label": "UI layer", "value": "open shadow dom + css custom properties" },
+        { "id": "storage", "label": "Storage", "value": "pf-tasks, pf-flow, pf-sess, pf-syl, pf-mocks" },
+        { "id": "sync", "label": "Sync hook", "value": "SYAPI.sync() increments chapter lectures from tasks" },
+        { "id": "timers", "label": "Timers", "value": "Date.now() deltas, paused safely on json backup" },
+        { "id": "visuals", "label": "Charts", "value": "raw svg with ResizeObserver + 1080×1920 canvas export" }
+      ],
+      "primaryAction": {
+        "label": "Open repo",
+        "url": "https://github.com/ath4rvv/jee-study-lab"
+      },
+      "noteAction": {
+        "label": "Read case study",
+        "hash": "#notes/building-a-study-tracker-that-doesnt-actually-suck"
+      }
+    },
+    {
+      "id": "athrvv-desktop",
+      "slug": "athrvv-desktop",
+      "title": "athrvv desktop",
+      "summary": "a macos-inspired browser desktop because normal portfolios are boring.",
+      "tagline": "draggable windows, frosted sidebars, hash deep-links, and a terminal with secrets.",
+      "status": "active",
+      "statusLabel": "Active",
+      "year": "2026",
+      "category": "portfolio",
+      "icon": "monitor",
+      "previewKind": "desktop-os",
+      "overview": "this site right here. built to feel snappy on both laptop screens and 375px phones: gpu-transformed window dragging, viewport clamping so nothing hides off-screen, split json data checked before every build, and read-only apps backed by hash urls. every window lives inside its own error boundary so one broken view never takes down the desktop.",
+      "stack": ["React 19", "Vite 8", "Tailwind CSS 4", "Framer Motion 15", "Lucide"],
+      "specs": [
+        { "id": "windows", "label": "Window manager", "value": "translate3d drag, 8-edge resize, safe viewport clamp" },
+        { "id": "data", "label": "Data layer", "value": "12 split json files validated by check-data.mjs" },
+        { "id": "routing", "label": "Deep links", "value": "#notes/<slug> and #projects/<slug> via replaceState" },
+        { "id": "surfaces", "label": "Chrome", "value": "light apps stay crisp even when global dark mode is on" },
+        { "id": "terminal", "label": "Terminal", "value": "command history, tab autocomplete, skills, ascii art" }
+      ],
+      "primaryAction": {
+        "label": "Visit site",
+        "url": "https://ath4rvv.github.io/"
+      },
+      "noteAction": {
+        "label": "Read intro note",
+        "hash": "#notes/hello-world"
+      },
+      "cloneCommand": "git clone https://github.com/ath4rvv/atharv-os.git"
+    },
+    {
+      "id": "next-side-quest",
+      "slug": "next-side-quest",
+      "title": "next side quest",
+      "summary": "quietly brewing between mock tests. ships when it actually works.",
+      "tagline": "no fake screenshots, no waitlist — just something worth using.",
+      "status": "building",
+      "statusLabel": "Building",
+      "year": "2026",
+      "category": "upcoming",
+      "icon": "compass",
+      "previewKind": "drafting",
+      "overview": "i only post builds once they hold up in daily use. most start as a small annoyance during study sessions or late-night css tweaks. when the next one passes that bar, its source link and write-up land right in this slot.",
+      "stack": ["TBD", "Browser-first", "Zero bloat"],
+      "specs": [
+        { "id": "rule-1", "label": "Bar to ship", "value": "clean over loud. fast over fancy." },
+        { "id": "rule-2", "label": "Where first", "value": "commits hit github before any write-up" },
+        { "id": "status", "label": "Current state", "value": "in progress between JEE prep blocks" }
+      ],
+      "primaryAction": {
+        "label": "Follow on GitHub",
+        "url": "https://github.com/ath4rvv"
+      },
+      "noteAction": {
+        "label": "Read build rules",
+        "hash": "#notes/rules-i-build-by"
+      }
+    }
+  ]
+}

@@ -5,12 +5,14 @@ import { Wifi, Search, Dumbbell } from 'lucide-react'
 import ControlCenter from './ControlCenter'
 import {
   SITE_PROFILE,
+  WALLPAPERS,
   GYM_SPLIT_TITLE,
   GYM_SPLIT,
   NOTES_FOLDERS,
   SAFARI_BOOKMARKS,
   TERMINAL_SKILLS,
 } from '../data/siteData'
+import { preloadWallpaper } from '../utils/wallpaperTheme'
 
 function formatISTClock(date) {
   const parts = new Intl.DateTimeFormat('en-IN', {
@@ -37,6 +39,7 @@ export default function MenuBar({
   appearance,
   onToggleAppearance,
   wallpaperMode,
+  onSelectWallpaper,
   onToggleWallpaper,
   hideDock,
   onToggleHideDock,
@@ -80,7 +83,6 @@ export default function MenuBar({
   const statusOpen = activeOverlay === 'status'
 
   const isDark = appearance === 'dark'
-  const isNight = wallpaperMode === 'night'
 
   useEffect(() => {
     if (!copiedNotice) return
@@ -159,14 +161,14 @@ export default function MenuBar({
           action: onToggleHideBioCard,
         },
         { divider: true },
-        {
-          label: `${isNight ? '' : '✓ '}Wallpaper: Day`,
-          action: () => isNight && onToggleWallpaper(),
-        },
-        {
-          label: `${isNight ? '✓ ' : ''}Wallpaper: Night`,
-          action: () => !isNight && onToggleWallpaper(),
-        },
+        ...WALLPAPERS.map((wp) => ({
+          label: `${wallpaperMode === wp.id ? '✓ ' : ''}Wallpaper: ${wp.label}`,
+          action: () => {
+            preloadWallpaper(wp.src)
+            if (onSelectWallpaper) onSelectWallpaper(wp.id)
+            else if (wallpaperMode !== wp.id) onToggleWallpaper()
+          },
+        })),
         { divider: true },
         {
           label: `Appearance: ${isDark ? 'Dark' : 'Light'}`,
@@ -550,6 +552,7 @@ export default function MenuBar({
             appearance={appearance}
             onToggleAppearance={onToggleAppearance}
             wallpaperMode={wallpaperMode}
+            onSelectWallpaper={onSelectWallpaper}
             onToggleWallpaper={onToggleWallpaper}
             reduceMotion={reduceMotion}
             onToggleReduceMotion={onToggleReduceMotion}

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   Wifi,
@@ -11,8 +11,10 @@ import {
   Monitor,
   BatteryCharging,
   Wind,
+  Check,
 } from 'lucide-react'
-import { SITE_PROFILE, EASTER_EGG_TOASTS } from '../data/siteData'
+import { SITE_PROFILE, WALLPAPERS, EASTER_EGG_TOASTS } from '../data/siteData'
+import { preloadWallpaper } from '../utils/wallpaperTheme'
 
 function SliderCard({ icon: Icon, label, value, min = 0, max = 100, onChange, note }) {
   const trackRef = useRef(null)
@@ -102,6 +104,7 @@ export default function ControlCenter({
   appearance,
   onToggleAppearance,
   wallpaperMode,
+  onSelectWallpaper,
   onToggleWallpaper,
   reduceMotion,
   onToggleReduceMotion,
@@ -115,6 +118,10 @@ export default function ControlCenter({
   const [focusOn, setFocusOn] = useState(false)
   const maxVolFiredRef = useRef(volume >= 100)
 
+  useEffect(() => {
+    WALLPAPERS.forEach((wp) => preloadWallpaper(wp.src))
+  }, [])
+
   const handleVolume = (val) => {
     onVolumeChange(val)
     if (val === 100 && !maxVolFiredRef.current) {
@@ -126,7 +133,6 @@ export default function ControlCenter({
   }
 
   const isDark = appearance === 'dark'
-  const isNight = wallpaperMode === 'night'
   const VolumeIcon = volume === 0 ? VolumeX : volume < 50 ? Volume1 : Volume2
 
   return (
@@ -241,32 +247,53 @@ export default function ControlCenter({
         note={SITE_PROFILE.soundNote}
       />
 
-      {/* Full-width Wallpaper Segmented Toggle (Day | Night) */}
-      <div className="os-tile rounded-[12px] p-2.5 flex items-center justify-between gap-3">
-        <span className="text-[11.5px] font-semibold tracking-tight opacity-90">Wallpaper</span>
-        <div className="inline-flex p-[2px] rounded-full bg-black/[0.08] dark:bg-white/10">
-          <button
-            type="button"
-            onClick={() => isNight && onToggleWallpaper()}
-            className={`px-3 py-[3px] rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
-              !isNight
-                ? 'bg-white text-[#1d1d1f] shadow-[0_1px_3px_rgba(0,0,0,0.16)]'
-                : 'opacity-65 hover:opacity-100'
-            }`}
-          >
-            Day
-          </button>
-          <button
-            type="button"
-            onClick={() => !isNight && onToggleWallpaper()}
-            className={`px-3 py-[3px] rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
-              isNight
-                ? 'bg-white text-[#1d1d1f] shadow-[0_1px_3px_rgba(0,0,0,0.16)]'
-                : 'opacity-65 hover:opacity-100'
-            }`}
-          >
-            Night
-          </button>
+      {/* Compact macOS Sequoia Wallpaper 16:9 Thumbnail Picker */}
+      <div className="os-tile rounded-[12px] p-2.5 space-y-2">
+        <span className="text-[11.5px] font-semibold tracking-tight opacity-90 block">Wallpaper</span>
+        <div className="grid grid-cols-2 gap-1.5">
+          {WALLPAPERS.map((wp) => {
+            const selected = wallpaperMode === wp.id
+            return (
+              <button
+                key={wp.id}
+                type="button"
+                aria-pressed={selected}
+                onMouseEnter={() => preloadWallpaper(wp.src)}
+                onFocus={() => preloadWallpaper(wp.src)}
+                onClick={() => {
+                  if (onSelectWallpaper) onSelectWallpaper(wp.id)
+                  else if (!selected) onToggleWallpaper?.()
+                }}
+                className={`group relative aspect-video rounded-[7px] overflow-hidden cursor-pointer transition-[box-shadow,transform] duration-[140ms] ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#007aff] ${
+                  selected
+                    ? 'ring-2 ring-[#007aff] shadow-[0_2px_8px_rgba(0,122,255,0.28)]'
+                    : 'ring-1 ring-black/10 dark:ring-white/15 hover:ring-black/25 dark:hover:ring-white/30'
+                }`}
+              >
+                <img
+                  src={wp.src}
+                  alt={wp.label}
+                  loading="lazy"
+                  decoding="async"
+                  style={{ objectPosition: wp.position || '50% 50%' }}
+                  className={`h-full w-full object-cover ${wp.pixelArt ? 'wp-pixel-art' : ''}`}
+                />
+                <div className="absolute inset-x-0 bottom-0 px-1.5 py-1 bg-gradient-to-t from-black/75 via-black/35 to-transparent flex items-center justify-between gap-1">
+                  <span className="text-[9.5px] font-semibold text-white leading-none truncate">
+                    {wp.label}
+                  </span>
+                  {selected && (
+                    <span
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 rounded-full bg-[#007aff] text-white inline-flex items-center justify-center shrink-0"
+                    >
+                      <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                    </span>
+                  )}
+                </div>
+              </button>
+            )
+          })}
         </div>
       </div>
 

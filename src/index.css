@@ -277,6 +277,7 @@ body.calm *::after {
 .os-menubar {
   background: var(--wp-menu-bg, var(--menu-bg));
   color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.34);
   -webkit-backdrop-filter: blur(20px) saturate(1.7);
   backdrop-filter: blur(20px) saturate(1.7);
   box-shadow: inset 0 -0.5px 0 rgba(255, 255, 255, 0.16);
@@ -797,4 +798,59 @@ textarea:-webkit-autofill {
 
 .animate-os-shake {
   animation: os-shake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+/* Projects App subtle motion primitives (GPU-only, reduced-motion safe) */
+@keyframes proj-border-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.proj-border-beam {
+  animation: proj-border-spin 9s linear infinite;
+  will-change: transform;
+}
+
+@keyframes proj-dot-shimmer {
+  0%,
+  100% {
+    opacity: 0.52;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.proj-dot-shimmer {
+  animation: proj-dot-shimmer 4.5s ease-in-out infinite;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .proj-spotlight-card:hover .proj-spotlight-sheen {
+    opacity: 1;
+  }
+}
+
+.proj-spotlight-sheen {
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    260px circle at var(--px, 50%) var(--py, 50%),
+    rgba(0, 122, 255, 0.055),
+    transparent 65%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proj-border-beam,
+  .proj-dot-shimmer {
+    animation: none !important;
+  }
+}
+
+/* Crisp 16-bit pixel-art wallpaper scaling (applied ONLY when pixelArt: true) */
+.wp-pixel-art {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }

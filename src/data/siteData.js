@@ -7,6 +7,12 @@ const toAppleMusicUrl = (embedUrl) =>
 
 export const SITE_PROFILE = profileData.site
 export const WALLPAPERS = profileData.wallpapers
+export const DEFAULT_WALLPAPER_ID = 'night'
+export const getWallpaperById = (id) =>
+  WALLPAPERS.find((w) => w.id === id) ??
+  WALLPAPERS.find((w) => w.id === DEFAULT_WALLPAPER_ID) ??
+  WALLPAPERS[0]
+export const getWallpaperTone = (wp) => wp?.tone ?? (wp?.id === 'day' ? 'day' : 'night')
 export const DESKTOP_ICONS_CONFIG = profileData.desktopIcons
 export const FINDER_RESUME_TOAST = profileData.finderResumeToast
 export const ABOUT_COPYRIGHT = profileData.site.copyright
@@ -21,6 +27,18 @@ export const NOW_READING = profileData.nowReading
 export const SAFARI_LEDE = profileData.safari.lede
 export const SAFARI_URL_LABEL = profileData.safari.urlLabel
 export const SAFARI_BOOKMARKS = profileData.safari.bookmarks
+
+export const PROJECTS_LEDE = profileData.projects.lede
+export const PROJECTS_ITEMS = profileData.projects.items
+
+export function findProjectBySlug(slug) {
+  const target = String(slug ?? '').trim().toLowerCase()
+  if (!target) return null
+  return (
+    PROJECTS_ITEMS.find((p) => p.slug.toLowerCase() === target || slugify(p.title) === target) ??
+    null
+  )
+}
 
 export const TERMINAL_CONFIG = profileData.terminal
 export const TERMINAL_INTRO_COMMENTS = profileData.terminal.introComments

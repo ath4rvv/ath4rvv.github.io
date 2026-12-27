@@ -24,6 +24,10 @@ import {
 } from './components/AppContent'
 import {
   SITE_PROFILE,
+  WALLPAPERS,
+  DEFAULT_WALLPAPER_ID,
+  getWallpaperById,
+  getWallpaperTone,
   APP_ABOUT,
   DESKTOP_ICONS_CONFIG,
   TERMINAL_CONFIG,
@@ -32,6 +36,7 @@ import {
   slugify,
   findNoteBySlug,
 } from './data/siteData'
+import { preloadWallpaper } from './utils/wallpaperTheme'
 
 function clampRectToViewport(r, vw, vh) {
   const minTop = 28
@@ -132,8 +137,20 @@ function formatShortIST(date) {
 }
 
 const SESSION_KEY = 'athrvv-session-v1'
+const WALLPAPER_STORAGE_KEY = 'athrvv-wallpaper'
 const VALID_APP_IDS = Object.keys(INITIAL_STATES)
+const VALID_WALLPAPER_IDS = new Set(WALLPAPERS.map((w) => w.id))
 const VALID_DESKTOP_ICON_IDS = new Set(DESKTOP_ICONS.map((item) => item.id))
+
+function loadStoredWallpaper() {
+  try {
+    if (typeof window === 'undefined') return null
+    const raw = window.localStorage.getItem(WALLPAPER_STORAGE_KEY)
+    return raw && VALID_WALLPAPER_IDS.has(raw) ? raw : null
+  } catch {
+    return null
+  }
+}
 
 function parseHashRoute() {
   if (typeof window === 'undefined') return { appId: null, noteSlug: null, projectSlug: null }
@@ -170,7 +187,10 @@ function loadSessionState() {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return null
 
     const appearance = data.appearance === 'dark' || data.appearance === 'light' ? data.appearance : 'light'
-    const wallpaperMode = data.wallpaperMode === 'night' || data.wallpaperMode === 'day' ? data.wallpaperMode : 'night'
+    const wallpaperMode =
+      typeof data.wallpaperMode === 'string' && VALID_WALLPAPER_IDS.has(data.wallpaperMode)
+        ? data.wallpaperMode
+        : DEFAULT_WALLPAPER_ID
     const activeApp = VALID_APP_IDS.includes(data.activeApp) ? data.activeApp : null
 
     const windows = { ...INITIAL_STATES }
@@ -240,7 +260,9 @@ function App() {
     setActiveProjectSlug(slug ? slugify(slug) || null : null)
   }, [])
   const [appearance, setAppearance] = useState(() => savedSession?.appearance ?? 'light')
-  const [wallpaperMode, setWallpaperMode] = useState(() => savedSession?.wallpaperMode ?? 'night')
+  const [wallpaperMode, setWallpaperMode] = useState(
+    () => loadStoredWallpaper() ?? savedSession?.wallpaperMode ?? DEFAULT_WALLPAPER_ID
+  )
   const [brightness, setBrightness] = useState(100)
   const [volume, setVolume] = useState(72)
   const [hideDock, setHideDock] = useState(false)
@@ -500,8 +522,25 @@ function App() {
     setAppearance((prev) => (prev === 'dark' ? 'light' : 'dark'))
   }, [])
 
+  // Persist active wallpaper selection safely in localStorage
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(WALLPAPER_STORAGE_KEY, wallpaperMode)
+    } catch {
+      // Ignore restricted storage environments
+    }
+  }, [wallpaperMode])
+
+  const handleSetWallpaper = useCallback((id) => {
+    if (!VALID_WALLPAPER_IDS.has(id)) return
+    setWallpaperMode(id)
+  }, [])
+
   const handleToggleWallpaper = useCallback(() => {
-    setWallpaperMode((prev) => (prev === 'night' ? 'day' : 'night'))
+    setWallpaperMode((prev) => {
+      const curTone = getWallpaperTone(getWallpaperById(prev))
+      return curTone === 'night' ? 'day' : 'night'
+    })
   }, [])
 
   const clampWindowById = useCallback((id) => {
@@ -753,6 +792,7 @@ function App() {
           <ProjectsApp
             activeSlug={activeProjectSlug}
             onSelectSlug={handleSelectProjectSlug}
+            onShowToast={showToast}
           />
         )
       case 'terminal':
@@ -807,6 +847,7 @@ function App() {
             appearance={appearance}
             onToggleAppearance={handleToggleAppearance}
             wallpaperMode={wallpaperMode}
+            onSelectWallpaper={handleSetWallpaper}
             onToggleWallpaper={handleToggleWallpaper}
             hideDock={hideDock}
             onToggleHideDock={() => setHideDock((v) => !v)}
@@ -870,6 +911,7 @@ function App() {
             appearance={appearance}
             onToggleAppearance={handleToggleAppearance}
             wallpaperMode={wallpaperMode}
+            onSelectWallpaper={handleSetWallpaper}
             onToggleWallpaper={handleToggleWallpaper}
             hideDock={hideDock}
             onToggleHideDock={() => setHideDock((v) => !v)}
@@ -1035,7 +1077,7 @@ function App() {
                       className={`text-[12px] font-medium text-white leading-tight text-center px-1.5 rounded ${
                         selected
                           ? 'bg-[#007aff]'
-                          : '[text-shadow:0_1px_2px_rgba(0,0,0,0.85)]'
+                          : '[text-shadow:0_1px_3px_rgba(0,0,0,0.92),0_0_8px_rgba(0,0,0,0.45)]'
                       }`}
                     >
                       {item.label}
@@ -1157,30 +1199,28 @@ function App() {
                   </button>
                   {ctxSubmenu === 'wall' && (
                     <div
-                      className={`os-ctx-menu absolute top-0 w-[132px] p-1.5 ${
+                      className={`os-ctx-menu absolute top-0 w-[168px] p-1.5 ${
                         desktopMenu.flipLeft ? 'right-[calc(100%+4px)]' : 'left-[calc(100%+4px)]'
                       }`}
                     >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (wallpaperMode === 'night') handleToggleWallpaper()
-                          closeAllOverlays()
-                        }}
-                        className="w-full px-2.5 py-[4px] rounded-[6px] text-left font-medium hover:bg-[#007aff] hover:text-white cursor-pointer"
-                      >
-                        {wallpaperMode === 'day' ? '✓ Day' : '   Day'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (wallpaperMode === 'day') handleToggleWallpaper()
-                          closeAllOverlays()
-                        }}
-                        className="w-full px-2.5 py-[4px] rounded-[6px] text-left font-medium hover:bg-[#007aff] hover:text-white cursor-pointer"
-                      >
-                        {wallpaperMode === 'night' ? '✓ Night' : '   Night'}
-                      </button>
+                      {WALLPAPERS.map((wp) => {
+                        const active = wallpaperMode === wp.id
+                        return (
+                          <button
+                            key={wp.id}
+                            type="button"
+                            onMouseEnter={() => preloadWallpaper(wp.src)}
+                            onFocus={() => preloadWallpaper(wp.src)}
+                            onClick={() => {
+                              handleSetWallpaper(wp.id)
+                              closeAllOverlays()
+                            }}
+                            className="w-full px-2.5 py-[4px] rounded-[6px] text-left font-medium hover:bg-[#007aff] hover:text-white cursor-pointer truncate"
+                          >
+                            {active ? `✓ ${wp.label}` : `   ${wp.label}`}
+                          </button>
+                        )
+                      })}
                     </div>
                   )}
                 </div>

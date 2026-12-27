@@ -6,6 +6,7 @@ import desktop from './desktop.json'
 import about from './about.json'
 import notificationsData from './notifications.json'
 import safari from './safari.json'
+import projects from './projects.json'
 import terminal from './terminal.json'
 import notes from './notes.json'
 import music from './music.json'
@@ -24,6 +25,7 @@ const profileData = {
   notifications: notificationsData.notifications,
   nowReading: notificationsData.nowReading,
   safari,
+  projects,
   terminal,
   notes,
   music,
@@ -39,6 +41,7 @@ export {
   about,
   notificationsData,
   safari,
+  projects,
   terminal,
   notes,
   music,

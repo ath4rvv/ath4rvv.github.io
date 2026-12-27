@@ -138,11 +138,21 @@ if (site) {
 const desktop = readJson('desktop.json')
 if (desktop) {
   if (checkUniqueIds('desktop.json', 'wallpapers', desktop.wallpapers)) {
+    const validTones = new Set(['day', 'night'])
     desktop.wallpapers.forEach((wp, i) => {
       checkStr('desktop.json', wp, 'label')
       checkLocalAsset('desktop.json', `wallpapers[${i}].src`, wp.src)
       checkStr('desktop.json', wp, 'fallbackGradient')
       checkStr('desktop.json', wp, 'position')
+      if (wp.pixelArt !== undefined && !isBool(wp.pixelArt)) {
+        fail('desktop.json', `wallpapers[${i}].pixelArt must be a boolean`)
+      }
+      if (wp.tone !== undefined && !validTones.has(wp.tone)) {
+        fail('desktop.json', `wallpapers[${i}].tone must be "day" or "night"`)
+      }
+      if (wp.objectPosition !== undefined && !isNonEmptyStr(wp.objectPosition)) {
+        fail('desktop.json', `wallpapers[${i}].objectPosition must be a non-empty string`)
+      }
     })
   }
   if (checkUniqueIds('desktop.json', 'desktopIcons', desktop.desktopIcons)) {
@@ -393,10 +403,52 @@ if (trash) {
   }
 }
 
+// 12. projects.json
+const projects = readJson('projects.json')
+if (projects) {
+  checkStr('projects.json', projects, 'lede')
+  if (checkUniqueIds('projects.json', 'items', projects.items)) {
+    const seenSlugs = new Set()
+    const validStatuses = new Set(['shipped', 'active', 'building'])
+    projects.items.forEach((p, i) => {
+      for (const k of ['slug', 'title', 'summary', 'tagline', 'status', 'statusLabel', 'year', 'category', 'icon', 'previewKind', 'overview']) {
+        checkStr('projects.json', p, k)
+      }
+      if (isStr(p.slug)) {
+        if (seenSlugs.has(p.slug)) fail('projects.json', `Duplicate slug "${p.slug}" in items`)
+        seenSlugs.add(p.slug)
+      }
+      if (isStr(p.status) && !validStatuses.has(p.status)) {
+        fail('projects.json', `items[${i}].status must be one of: shipped, active, building`)
+      }
+      if (!isArr(p.stack) || !p.stack.every(isNonEmptyStr)) {
+        fail('projects.json', `items[${i}].stack must be an array of non-empty strings`)
+      }
+      if (checkUniqueIds('projects.json', `items[${i}].specs`, p.specs)) {
+        p.specs.forEach((s) => {
+          checkStr('projects.json', s, 'label')
+          checkStr('projects.json', s, 'value')
+        })
+      }
+      if (p.primaryAction) {
+        checkStr('projects.json', p.primaryAction, 'label')
+        checkUrl('projects.json', `items[${i}].primaryAction.url`, p.primaryAction.url)
+      }
+      if (p.noteAction) {
+        checkStr('projects.json', p.noteAction, 'label')
+        checkStr('projects.json', p.noteAction, 'hash')
+      }
+      if (p.cloneCommand !== undefined) {
+        checkStr('projects.json', p, 'cloneCommand')
+      }
+    })
+  }
+}
+
 if (errors.length > 0) {
   console.error(`\ncheck:data failed with ${errors.length} error(s):\n`)
   errors.forEach((e) => console.error(`  - ${e}`))
   process.exit(1)
 }
 
-console.log('check:data passed — 11 data files validated (types, unique IDs, URLs, local public/ assets).')
+console.log('check:data passed — 12 data files validated (types, unique IDs, URLs, local public/ assets).')

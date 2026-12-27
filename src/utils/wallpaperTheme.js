@@ -5,6 +5,15 @@
 const SAMPLE_W = 32
 const SAMPLE_H = 18
 const themeCache = new Map()
+const preloadedUrls = new Set()
+
+export function preloadWallpaper(src) {
+  if (typeof window === 'undefined' || !src || preloadedUrls.has(src)) return
+  preloadedUrls.add(src)
+  const img = new Image()
+  img.decoding = 'async'
+  img.src = src
+}
 
 function averageZone(data, x0, x1, y0, y1) {
   let r = 0

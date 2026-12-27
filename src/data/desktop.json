@@ -13,6 +13,26 @@
       "src": "/wallpapers/night.jpg",
       "fallbackGradient": "linear-gradient(180deg, #0b1026 0%, #25285f 60%, #131c3d 100%)",
       "position": "50% 50%"
+    },
+    {
+      "id": "lighthouse-night",
+      "label": "Lighthouse Cove",
+      "src": "/wallpapers/lighthouse-night.png",
+      "tone": "night",
+      "pixelArt": true,
+      "fallbackGradient": "linear-gradient(180deg, #07122b 0%, #102a5c 52%, #0a1b3f 100%)",
+      "position": "50% 50%",
+      "objectPosition": "50% 0%"
+    },
+    {
+      "id": "alpine-cabin-day",
+      "label": "Alpine Cabin",
+      "src": "/wallpapers/alpine-cabin-day.png",
+      "tone": "day",
+      "pixelArt": true,
+      "fallbackGradient": "linear-gradient(180deg, #5da9e9 0%, #9ad1f5 48%, #3c6e71 100%)",
+      "position": "50% 50%",
+      "objectPosition": "50% 10%"
     }
   ],
   "desktopIcons": [
